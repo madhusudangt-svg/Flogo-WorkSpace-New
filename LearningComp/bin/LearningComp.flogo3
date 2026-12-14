@@ -1,0 +1,200 @@
+{
+  "name": "LearningComp",
+  "type": "flogo:app",
+  "version": "1.0.0",
+  "description": "",
+  "appModel": "1.1.1",
+  "contrib": "W3siaWQiOiJHZW5lcmFsIiwiaXNVc2VyRXh0ZW5zaW9uIjpmYWxzZSwibmFtZSI6IkdlbmVyYWwiLCJyZWYiOiJnaXRodWIuY29tL3RpYmNvL2Zsb2dvLWdlbmVyYWwvc3JjL2FwcC9HZW5lcmFsIiwiczNsb2NhdGlvbiI6IlRpYmNvL0dlbmVyYWwiLCJ0YWciOiIzLjYuMTgtYjU5NiIsInZlcnNpb24iOiIzLjYuMTgifV0=",
+  "metadata": {
+    "endpoints": [],
+    "flogoVersion": "3.0.2 - Tech Preview",
+    "flogoLibs": []
+  },
+  "imports": [
+    "github.com/project-flogo/contrib/function/array",
+    "github.com/tibco/flogo-general/src/app/General/trigger/timer",
+    "github.com/project-flogo/flow",
+    "github.com/project-flogo/contrib/activity/noop",
+    "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+    "github.com/tibco/flogo-general/src/app/General/activity/log"
+  ],
+  "properties": [],
+  "triggers": [
+    {
+      "id": "TimerTrigger.fgtrigger",
+      "ref": "github.com/tibco/flogo-general/src/app/General/trigger/timer",
+      "name": "tibco-wi-timer",
+      "description": "The Timer Trigger starts a flow based on a scheduled time interval or cron expression without requiring an external request.",
+      "settings": null,
+      "handlers": [
+        {
+          "Parent": null,
+          "name": "ProcessOrdersFlow.fgflow",
+          "settings": {
+            "Cron Expression": "CRON_TZ=Asia/Calcutta * * * * *",
+            "Delayed Start": false,
+            "Interval Unit": "Second",
+            "Repeating": false,
+            "Scheduler Options": "Timer",
+            "Start Time": "",
+            "Time Interval": 1
+          },
+          "actions": null,
+          "action": {
+            "ref": "github.com/project-flogo/flow",
+            "settings": {
+              "flowURI": "res://flow:ProcessOrdersFlow.fgflow"
+            }
+          },
+          "reply": null
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "flow:ProcessOrdersFlow.fgflow",
+      "data": {
+        "description": "",
+        "fe_metadata": "eyJTdGFydEFjdGl2aXR5Ijp7IngiOjU5LCJ5Ijo4MH0sIkdldE9yZGVyIjp7IngiOjIwMiwieSI6NzF9LCJCdWlsZEtpdGNoZW5MaXN0Ijp7IngiOjQzOSwieSI6NzN9LCJMb2dNZXNzYWdlIjp7IngiOjczNSwieSI6NzR9fQ==",
+        "links": [
+          {
+            "from": "StartActivity",
+            "id": 1,
+            "label": "StartActivity to GetOrder",
+            "to": "GetOrder",
+            "type": "label"
+          },
+          {
+            "from": "GetOrder",
+            "id": 2,
+            "label": "GetOrder to BuildKitchenList",
+            "to": "BuildKitchenList",
+            "type": "label"
+          },
+          {
+            "from": "BuildKitchenList",
+            "id": 3,
+            "label": "BuildKitchenList to LogMessage",
+            "to": "LogMessage",
+            "type": "label"
+          }
+        ],
+        "metadata": {
+          "fe_metadata": {},
+          "input": [],
+          "output": []
+        },
+        "name": "ProcessOrdersFlow",
+        "tasks": [
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/noop"
+            },
+            "description": "NoOp Activity",
+            "id": "StartActivity",
+            "name": "StartActivity"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "input": {
+                  "mapping": {
+                    "items": [
+                      {
+                        "itemName": "ITEM-1",
+                        "price": 250,
+                        "qty": 2
+                      },
+                      {
+                        "itemName": "ITEM-2",
+                        "price": 40,
+                        "qty": 1
+                      },
+                      {
+                        "itemName": "ITEM-3",
+                        "price": 300,
+                        "qty": 1
+                      }
+                    ],
+                    "orderId": 1
+                  }
+                }
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+              "schemas": {
+                "input": {
+                  "input": {
+                    "fe_metadata": "{\r\n  \"orderId\": \"ORD-101\",\r\n  \"items\": [\r\n    { \"itemName\": \"Biryani\", \"price\": 250, \"qty\": 2 },\r\n    { \"itemName\": \"Coke\",    \"price\": 40,  \"qty\": 1 },\r\n    { \"itemName\": \"Kebab\",   \"price\": 300, \"qty\": 1 }\r\n  ]\r\n}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"orderId\":{\"type\":\"string\"},\"items\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"itemName\":{\"type\":\"string\"},\"price\":{\"type\":\"number\"},\"qty\":{\"type\":\"number\"}},\"required\":[\"itemName\",\"price\",\"qty\"]}}}}"
+                  }
+                },
+                "output": {
+                  "output": {
+                    "fe_metadata": "{\n  \"orderId\": \"ORD-101\",\n  \"items\": [\n    {\n      \"itemName\": \"Biryani\",\n      \"price\": 250,\n      \"qty\": 2\n    },\n    {\n      \"itemName\": \"Coke\",\n      \"price\": 40,\n      \"qty\": 1\n    },\n    {\n      \"itemName\": \"Kebab\",\n      \"price\": 300,\n      \"qty\": 1\n    }\n  ]\n}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"orderId\":{\"type\":\"string\"},\"items\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"itemName\":{\"type\":\"string\"},\"price\":{\"type\":\"number\"},\"qty\":{\"type\":\"number\"}},\"required\":[\"itemName\",\"price\",\"qty\"]}}}}"
+                  }
+                }
+              }
+            },
+            "description": "Mapper Activity",
+            "id": "GetOrder",
+            "name": "GetOrder"
+          },
+          {
+            "activity": {
+              "input": {
+                "input": {
+                  "mapping": {
+                    "@foreach($activity[GetOrder].output.items, item, $loop[item].price \u003e 100)": {
+                      "=": "$loop"
+                    }
+                  }
+                }
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/mapper"
+            },
+            "description": "Mapper Activity",
+            "id": "BuildKitchenList",
+            "name": "BuildKitchenList"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "Log Level": "INFO",
+                "fieldPrefix": "",
+                "flowInfo": false,
+                "logLevel": "",
+                "loggerName": "",
+                "message": "=$iteration[value].itemName"
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/log",
+              "schemas": {
+                "input": {
+                  "dynamicLogFields": {
+                    "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+                  }
+                }
+              }
+            },
+            "description": "Simple Log Message Activity",
+            "id": "LogMessage",
+            "name": "LogMessage",
+            "settings": {
+              "accumulate": false,
+              "iterate": "=$activity[BuildKitchenList].output"
+            },
+            "type": "iterator"
+          }
+        ]
+      }
+    }
+  ],
+  "connections": {}
+}

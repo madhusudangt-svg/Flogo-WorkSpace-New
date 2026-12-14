@@ -1,0 +1,634 @@
+{
+  "type": "flogo:flow",
+  "data": {
+    "name": "Flow_GetUserProfile",
+    "description": "",
+    "links": [
+      {
+        "id": 1,
+        "from": "StartActivity",
+        "to": "Mapper",
+        "type": "label",
+        "label": "StartActivity to Mapper"
+      },
+      {
+        "id": 2,
+        "from": "Mapper",
+        "to": "JsonWebTokenActivity",
+        "type": "label",
+        "label": "Mapper to JsonWebTokenActivity"
+      },
+      {
+        "id": 3,
+        "from": "JsonWebTokenActivity",
+        "to": "StartaSubFlow",
+        "type": "expression",
+        "label": "JsonWebTokenActivity to StartaSubFlow",
+        "value": "$activity[JsonWebTokenActivity].valid == false"
+      },
+      {
+        "id": 4,
+        "from": "StartaSubFlow",
+        "to": "Return",
+        "type": "label",
+        "label": "StartaSubFlow to Return"
+      },
+      {
+        "id": 5,
+        "from": "JsonWebTokenActivity",
+        "to": "StartaSubFlow1",
+        "type": "expression",
+        "label": "JsonWebTokenActivity to StartaSubFlow1",
+        "value": "$activity[JsonWebTokenActivity].valid == true"
+      },
+      {
+        "id": 6,
+        "from": "StartaSubFlow1",
+        "to": "MySQLQuery1",
+        "type": "label",
+        "label": "StartaSubFlow1 to MySQLQuery1"
+      },
+      {
+        "id": 7,
+        "from": "MySQLQuery1",
+        "to": "StartaSubFlow2",
+        "type": "expression",
+        "label": "MySQLQuery1 to StartaSubFlow2",
+        "value": "array.count($activity[MySQLQuery1].Output.records) == 0"
+      },
+      {
+        "id": 8,
+        "from": "StartaSubFlow2",
+        "to": "ReplyToTrigger1",
+        "type": "label",
+        "label": "StartaSubFlow2 to ReplyToTrigger1"
+      },
+      {
+        "id": 9,
+        "from": "MySQLQuery1",
+        "to": "StartaSubFlow3",
+        "type": "expression",
+        "label": "MySQLQuery1 to StartaSubFlow3",
+        "value": "array.count($activity[MySQLQuery1].Output.records) > 0"
+      },
+      {
+        "id": 10,
+        "from": "StartaSubFlow3",
+        "to": "Return1",
+        "type": "label",
+        "label": "StartaSubFlow3 to Return1"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "StartActivity",
+        "name": "StartActivity",
+        "description": "NoOp Activity",
+        "activity": {
+          "ref": "github.com/project-flogo/contrib/activity/noop"
+        }
+      },
+      {
+        "id": "Mapper",
+        "name": "Mapper",
+        "description": "Mapper Activity",
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+          "input": {
+            "input": {
+              "mapping": {
+                "correlationId": "=utils.uuid()",
+                "rawToken": "=string.trim(string.replace($flow.headers.Authorization, \"Bearer \", \"\", 1))",
+                "hasToken": "=string.startsWith($flow.headers.Authorization, \"Bearer \") && string.length(string.trim(string.replace($flow.headers.Authorization, \"Bearer \", \"\",0))) > 0"
+              }
+            }
+          },
+          "schemas": {
+            "input": {
+              "input": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"rawToken\":{\"type\":\"string\"},\"hasToken\":{\"type\":\"boolean\"}}}",
+                "fe_metadata": "{\"correlationId\":\"\",\"rawToken\":\"\",\"hasToken\":true}"
+              }
+            },
+            "output": {
+              "output": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"rawToken\":{\"type\":\"string\"},\"hasToken\":{\"type\":\"boolean\"}}}",
+                "fe_metadata": "{\n  \"correlationId\": \"\",\n  \"rawToken\": \"\",\n  \"hasToken\": true\n}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      },
+      {
+        "id": "JsonWebTokenActivity",
+        "name": "JsonWebTokenActivity",
+        "description": "Tool to Create (sign) a JWT and Verify a JWT",
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/jwt",
+          "settings": {
+            "mode": "Verify"
+          },
+          "input": {
+            "input": {
+              "mapping": {
+                "token": "=$activity[Mapper].output.rawToken",
+                "secret": "=$property[\"JWT_SECRET\"]",
+                "algorithm": "=$property[\"JWT_ALGORITHM\"]"
+              }
+            }
+          },
+          "output": {
+            "valid": false
+          },
+          "schemas": {
+            "input": {
+              "input": {
+                "type": "json",
+                "value": "{\"properties\":{\"token\":{\"type\":\"string\"},\"secret\":{\"type\":\"string\"},\"algorithm\":{\"type\":\"string\",\"enum\":[\"HS256\",\"HS384\",\"HS512\",\"RS256\",\"RS384\",\"RS512\",\"ES256\",\"ES384\",\"ES512\"]}},\"required\":[\"token\",\"secret\",\"algorithm\"],\"type\":\"object\"}",
+                "fe_metadata": "{\"properties\":{\"token\":{\"type\":\"string\"},\"secret\":{\"type\":\"string\"},\"algorithm\":{\"type\":\"string\",\"enum\":[\"HS256\",\"HS384\",\"HS512\",\"RS256\",\"RS384\",\"RS512\",\"ES256\",\"ES384\",\"ES512\"]}},\"required\":[\"token\",\"secret\",\"algorithm\"],\"type\":\"object\"}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      },
+      {
+        "id": "StartaSubFlow",
+        "name": "StartaSubFlow",
+        "description": "Simple SubFlow Activity",
+        "settings": {
+          "retryOnError": {
+            "count": 0,
+            "interval": 0
+          }
+        },
+        "activity": {
+          "ref": "github.com/project-flogo/flow/activity/subflow",
+          "settings": {
+            "flowURI": "res://flow:SubFlow_StructuredLogger.fgflow",
+            "detached": false,
+            "execTimeout": 0,
+            "transactional": false,
+            "transactionConnection": ""
+          },
+          "input": {
+            "flowName": "Flow_GetUserProfile",
+            "correlationId": "=$activity[Mapper].output.correlationId",
+            "step": "MISSING_TOKEN",
+            "level": "WARN",
+            "message": "Missing or malformed Authorization header"
+          },
+          "schemas": {
+            "input": {
+              "input": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"flowName\":{\"type\":\"string\"},\"step\":{\"type\":\"string\"},\"level\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"}}}",
+                "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"flowName\":{\"type\":\"string\"},\"step\":{\"type\":\"string\"},\"level\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"}}}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      },
+      {
+        "id": "Return",
+        "name": "Return",
+        "description": "Simple Return Activity",
+        "activity": {
+          "ref": "github.com/project-flogo/contrib/activity/actreturn",
+          "settings": {
+            "mappings": {
+              "data": {
+                "mapping": {
+                  "success": false,
+                  "statusCode": 401,
+                  "message": "Unauthorized",
+                  "error": {
+                    "code": "Unauthorized",
+                    "details": "Please share the valide token"
+                  },
+                  "meta": {
+                    "correlationId": "=$activity[Mapper].output.correlationId",
+                    "timestamp": "=datetime.currentDatetime()"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "StartaSubFlow1",
+        "name": "StartaSubFlow1",
+        "description": "Simple SubFlow Activity",
+        "settings": {
+          "retryOnError": {
+            "count": 0,
+            "interval": 0
+          }
+        },
+        "activity": {
+          "ref": "github.com/project-flogo/flow/activity/subflow",
+          "settings": {
+            "flowURI": "res://flow:SubFlow_StructuredLogger.fgflow",
+            "detached": false,
+            "execTimeout": 0,
+            "transactional": false,
+            "transactionConnection": ""
+          },
+          "input": {
+            "correlationId": "=$activity[Mapper].output.correlationId",
+            "flowName": "Get User Info",
+            "step": "Verify the User Tokne",
+            "level": "Info",
+            "message": "Token Validation Success"
+          },
+          "schemas": {
+            "input": {
+              "input": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"flowName\":{\"type\":\"string\"},\"step\":{\"type\":\"string\"},\"level\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"}}}",
+                "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"flowName\":{\"type\":\"string\"},\"step\":{\"type\":\"string\"},\"level\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"}}}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      },
+      {
+        "id": "MySQLQuery1",
+        "name": "MySQLQuery1",
+        "description": "This activity executes query on a MySQL database",
+        "settings": {
+          "retryOnError": {
+            "count": 0,
+            "interval": 0
+          }
+        },
+        "activity": {
+          "ref": "github.com/tibco/wi-mysql/src/app/MySQL/activity/query",
+          "input": {
+            "Connection": "conn://MySQL_Auth_Conn.fgconn",
+            "QueryName": "",
+            "Query": "SELECT id, username, email, password_hash, full_name FROM users WHERE username = ?username",
+            "manualmode": true,
+            "Fields": [
+              {
+                "FieldName": "username",
+                "Type": "VARCHAR",
+                "Selected": true,
+                "Parameter": true,
+                "isEditable": true
+              },
+              {
+                "FieldName": "id",
+                "Type": "INTEGER",
+                "Selected": true,
+                "Parameter": false,
+                "isEditable": true
+              },
+              {
+                "FieldName": "email",
+                "Type": "VARCHAR",
+                "Selected": true,
+                "Parameter": false,
+                "isEditable": true
+              },
+              {
+                "FieldName": "password_hash",
+                "Type": "VARCHAR",
+                "Selected": true,
+                "Parameter": false,
+                "isEditable": true
+              },
+              {
+                "FieldName": "full_name",
+                "Type": "VARCHAR",
+                "Selected": true,
+                "Parameter": false,
+                "isEditable": true
+              }
+            ],
+            "State": "d25d499d-1da6-4486-a1fb-8179c6bcfaa7",
+            "input": {
+              "mapping": {
+                "parameters": {
+                  "username": "=$flow.queryParams.username"
+                }
+              }
+            }
+          },
+          "schemas": {
+            "input": {
+              "input": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"definitions\":{},\"properties\":{\"parameters\":{\"type\":\"object\",\"properties\":{\"username\":{\"type\":\"string\"}}}}}",
+                "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"definitions\":{},\"properties\":{\"parameters\":{\"type\":\"object\",\"properties\":{\"username\":{\"type\":\"string\"}}}}}"
+              }
+            },
+            "output": {
+              "Output": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"definitions\":{},\"properties\":{\"records\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"username\":{\"type\":\"string\"},\"id\":{\"type\":\"integer\"},\"email\":{\"type\":\"string\"},\"password_hash\":{\"type\":\"string\"},\"full_name\":{\"type\":\"string\"}}}}}}",
+                "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"definitions\":{},\"properties\":{\"records\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"username\":{\"type\":\"string\"},\"id\":{\"type\":\"integer\"},\"email\":{\"type\":\"string\"},\"password_hash\":{\"type\":\"string\"},\"full_name\":{\"type\":\"string\"}}}}}}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      },
+      {
+        "id": "StartaSubFlow2",
+        "name": "StartaSubFlow2",
+        "description": "Simple SubFlow Activity",
+        "settings": {
+          "retryOnError": {
+            "count": 0,
+            "interval": 0
+          }
+        },
+        "activity": {
+          "ref": "github.com/project-flogo/flow/activity/subflow",
+          "settings": {
+            "flowURI": "res://flow:SubFlow_StructuredLogger.fgflow",
+            "detached": false,
+            "execTimeout": 0,
+            "transactional": false,
+            "transactionConnection": ""
+          },
+          "input": {
+            "correlationId": "=$activity[Mapper].output.correlationId",
+            "flowName": "Flow_LoginUser",
+            "level": "WARN",
+            "message": "=string.concat(\"Failed to featch user by username: \", $flow.queryParams.username)",
+            "step": "GET USER INFO"
+          },
+          "schemas": {
+            "input": {
+              "input": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"flowName\":{\"type\":\"string\"},\"step\":{\"type\":\"string\"},\"level\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"}}}",
+                "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"flowName\":{\"type\":\"string\"},\"step\":{\"type\":\"string\"},\"level\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"}}}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      },
+      {
+        "id": "ReplyToTrigger1",
+        "name": "ReplyToTrigger1",
+        "description": "Reply back to the trigger and continue flow execution, it must be used only in the flow with the trigger configured.",
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/actreply",
+          "input": {
+            "reply": {
+              "mapping": {
+                "code": 404,
+                "data": {
+                  "success": false,
+                  "statusCode": 404,
+                  "message": "Data Not found",
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "details": "=string.concat(\"User not found for hte user name :\", $flow.queryParams.username)"
+                  },
+                  "meta": {
+                    "timestamp": "=datetime.currentDatetime()",
+                    "correlationId": "=$activity[Mapper].output.correlationId"
+                  }
+                }
+              }
+            }
+          },
+          "schemas": {
+            "input": {
+              "reply": {
+                "type": "json",
+                "value": "{\"type\":\"object\",\"title\":\"Inputs\",\"properties\":{\"code\":{\"type\":\"integer\"},\"data\":{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"success\":{\"type\":\"boolean\"},\"statusCode\":{\"type\":\"number\"},\"message\":{\"type\":\"string\"},\"data\":{\"type\":\"object\",\"properties\":{\"userId\":{\"type\":\"number\"},\"username\":{\"type\":\"string\"},\"email\":{\"type\":\"string\"},\"fullName\":{\"type\":\"string\"},\"role\":{\"type\":\"string\"},\"token\":{\"type\":\"string\"},\"tokenType\":{\"type\":\"string\"}}},\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"details\":{\"type\":\"string\"}}},\"meta\":{\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"timestamp\":{\"type\":\"string\"}}}}}},\"required\":[]}",
+                "fe_metadata": "{\"type\":\"object\",\"title\":\"Inputs\",\"properties\":{\"code\":{\"type\":\"integer\"},\"data\":{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"success\":{\"type\":\"boolean\"},\"statusCode\":{\"type\":\"number\"},\"message\":{\"type\":\"string\"},\"data\":{\"type\":\"object\",\"properties\":{\"userId\":{\"type\":\"number\"},\"username\":{\"type\":\"string\"},\"email\":{\"type\":\"string\"},\"fullName\":{\"type\":\"string\"},\"role\":{\"type\":\"string\"},\"token\":{\"type\":\"string\"},\"tokenType\":{\"type\":\"string\"}}},\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"details\":{\"type\":\"string\"}}},\"meta\":{\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"timestamp\":{\"type\":\"string\"}}}}}},\"required\":[]}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      },
+      {
+        "id": "StartaSubFlow3",
+        "name": "StartaSubFlow3",
+        "description": "Simple SubFlow Activity",
+        "settings": {
+          "retryOnError": {
+            "count": 0,
+            "interval": 0
+          }
+        },
+        "activity": {
+          "ref": "github.com/project-flogo/flow/activity/subflow",
+          "settings": {
+            "flowURI": "res://flow:SubFlow_StructuredLogger.fgflow",
+            "detached": false,
+            "execTimeout": 0,
+            "transactional": false,
+            "transactionConnection": ""
+          },
+          "input": {
+            "correlationId": "=$activity[Mapper].output.correlationId",
+            "flowName": "Flow_GetUserInfo",
+            "step": "AUTH_SUCCESS",
+            "level": "INFO",
+            "message": "=string.concat(\"User authenticated successfully: \", $activity[MySQLQuery1].Output.records[0].username)"
+          },
+          "schemas": {
+            "input": {
+              "input": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"flowName\":{\"type\":\"string\"},\"step\":{\"type\":\"string\"},\"level\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"}}}",
+                "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"flowName\":{\"type\":\"string\"},\"step\":{\"type\":\"string\"},\"level\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"}}}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      },
+      {
+        "id": "Return1",
+        "name": "Return1",
+        "description": "Simple Return Activity",
+        "activity": {
+          "ref": "github.com/project-flogo/contrib/activity/actreturn",
+          "settings": {
+            "mappings": {
+              "code": 200,
+              "data": {
+                "mapping": {
+                  "success": true,
+                  "statusCode": 200,
+                  "message": "Featched User Info successful",
+                  "data": {
+                    "email": "=$activity[MySQLQuery1].Output.records[0].email",
+                    "fullName": "=$activity[MySQLQuery1].Output.records[0].full_name",
+                    "role": "USER",
+                    "username": "=$activity[MySQLQuery1].Output.records[0].username",
+                    "userId": "=$activity[MySQLQuery1].Output.records[0].id"
+                  },
+                  "meta": {
+                    "correlationId": "=$activity[Mapper].output.correlationId",
+                    "timestamp": "=datetime.currentDatetime()"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "fe_metadata": "eyJTdGFydEFjdGl2aXR5Ijp7IngiOjAsInkiOjE3MH0sIk1hcHBlciI6eyJ4IjoxNTgsInkiOjE2MX0sIkpzb25XZWJUb2tlbkFjdGl2aXR5Ijp7IngiOjM4MywieSI6MTY0fSwiU3RhcnRhU3ViRmxvdyI6eyJ4Ijo2NDgsInkiOjE2M30sIlJldHVybiI6eyJ4Ijo5MDQsInkiOjE1Nn0sIlN0YXJ0YVN1YkZsb3cxIjp7IngiOjYwNiwieSI6MzMxfSwiTXlTUUxRdWVyeTEiOnsieCI6NTE1LCJ5Ijo1NTR9LCJTdGFydGFTdWJGbG93MiI6eyJ4Ijo3NTksInkiOjU1M30sIlJlcGx5VG9UcmlnZ2VyMSI6eyJ4Ijo5OTMsInkiOjU1Mn0sIlN0YXJ0YVN1YkZsb3czIjp7IngiOjc3NSwieSI6NjU5fSwiUmV0dXJuMSI6eyJ4IjoxMDE2LCJ5Ijo2NTZ9fQ==",
+    "metadata": {
+      "input": [
+        {
+          "name": "queryParams",
+          "type": "object",
+          "schema": {
+            "type": "json",
+            "value": "{\"username\":{\"type\":\"string\"}}"
+          }
+        },
+        {
+          "name": "headers",
+          "type": "object",
+          "schema": {
+            "type": "json",
+            "value": "{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}}"
+          }
+        },
+        {
+          "name": "requestURI",
+          "type": "string"
+        },
+        {
+          "name": "method",
+          "type": "string"
+        }
+      ],
+      "output": [
+        {
+          "name": "code",
+          "type": "integer"
+        },
+        {
+          "name": "data",
+          "type": "object",
+          "schema": {
+            "type": "json",
+            "value": "{\"success\":{\"type\":\"boolean\"},\"statusCode\":{\"type\":\"number\"},\"message\":{\"type\":\"string\"},\"data\":{\"type\":\"object\",\"properties\":{\"userId\":{\"type\":\"number\"},\"username\":{\"type\":\"string\"},\"email\":{\"type\":\"string\"},\"fullName\":{\"type\":\"string\"},\"role\":{\"type\":\"string\"},\"token\":{\"type\":\"string\"},\"tokenType\":{\"type\":\"string\"}}},\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"details\":{\"type\":\"string\"}}},\"meta\":{\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"timestamp\":{\"type\":\"string\"}}}}"
+          }
+        }
+      ],
+      "fe_metadata": {
+        "input": "{\"type\":\"object\",\"title\":\"ReceiveHTTPMessage\",\"properties\":{\"queryParams\":{\"type\":\"object\",\"properties\":{\"username\":{\"type\":\"string\"}},\"required\":[\"username\"]},\"headers\":{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}},\"required\":[]},\"requestURI\":{\"type\":\"string\",\"required\":false},\"method\":{\"type\":\"string\",\"required\":false}}}",
+        "output": "{\"type\":\"object\",\"title\":\"Inputs\",\"properties\":{\"code\":{\"type\":\"integer\"},\"data\":{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"success\":{\"type\":\"boolean\"},\"statusCode\":{\"type\":\"number\"},\"message\":{\"type\":\"string\"},\"data\":{\"type\":\"object\",\"properties\":{\"userId\":{\"type\":\"number\"},\"username\":{\"type\":\"string\"},\"email\":{\"type\":\"string\"},\"fullName\":{\"type\":\"string\"},\"role\":{\"type\":\"string\"},\"token\":{\"type\":\"string\"},\"tokenType\":{\"type\":\"string\"}}},\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"details\":{\"type\":\"string\"}}},\"meta\":{\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"timestamp\":{\"type\":\"string\"}}}}}},\"required\":[]}"
+      }
+    },
+    "explicitReply": true,
+    "triggerHandlers": [
+      {
+        "trigger": "trigger://ReceiveHTTPMessage.fgtrigger",
+        "action": {
+          "input": {
+            "headers": {
+              "mapping": {
+                "Authorization": "=$.headers.Authorization"
+              }
+            },
+            "queryParams": {
+              "mapping": {
+                "username": "=$.queryParams.username"
+              }
+            }
+          },
+          "output": {
+            "data": "=$.data"
+          }
+        },
+        "reply": {
+          "code": 200,
+          "configureResponseCodes": false,
+          "message": ""
+        },
+        "schemas": {
+          "reply": {
+            "data": "schema://reponse.json",
+            "responseBody": {
+              "type": "json",
+              "value": "{\"type\":\"object\",\"properties\":{\"body\":{\"type\":\"any\"},\"headers\":{\"type\":\"object\"}}}",
+              "fe_metadata": "{\"type\":\"object\",\"properties\":{\"body\":{\"type\":\"any\"},\"headers\":{\"type\":\"object\"}}}"
+            }
+          },
+          "output": {
+            "queryParams": {
+              "type": "json",
+              "value": "{\"type\":\"object\",\"properties\":{\"username\":{\"type\":\"string\"}},\"required\":[\"username\"]}",
+              "fe_metadata": "[{\"parameterName\":\"username\",\"type\":\"string\",\"repeating\":\"\",\"required\":\"true\"}]"
+            },
+            "headers": {
+              "type": "json",
+              "value": "{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}},\"required\":[]}",
+              "fe_metadata": "[{\"parameterName\":\"Accept\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Charset\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Encoding\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Authorization\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Connection\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Length\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Type\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Cookie\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Pragma\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false}]"
+            }
+          }
+        },
+        "settings": {
+          "Method": "GET",
+          "reqType": "application/json",
+          "Path": "/api/v1/users/profile",
+          "OutputValidation": false
+        }
+      }
+    ],
+    "fe_cachedSchemas": {
+      "userRegisterRequest.json": {
+        "id": "userRegisterRequest.json",
+        "name": "userRegisterRequest.json",
+        "type": "json",
+        "value": "{\"username\":\"johndoe\",\"email\":\"john@example.com\",\"password\":\"MySecretPassword123\",\"fullName\":\"John Doe\"}"
+      },
+      "reponse.json": {
+        "id": "reponse.json",
+        "name": "reponse.json",
+        "type": "json",
+        "value": "{\"success\":true,\"statusCode\":200,\"message\":\"Operation completed successfully\",\"data\":{\"userId\":1,\"username\":\"johndoe\",\"email\":\"john@example.com\",\"fullName\":\"John Doe\",\"role\":\"USER\",\"token\":\"eyJhbGciOiJIUzI1NiIs...\",\"tokenType\":\"Bearer\"},\"error\":{\"code\":\"ERR_NONE\",\"details\":\"\"},\"meta\":{\"correlationId\":\"550e8400-e29b-41d4-a716-446655440000\",\"timestamp\":\"2026-12-11T12:00:00Z\"}}"
+      },
+      "loginRequest.json": {
+        "id": "loginRequest.json",
+        "name": "loginRequest.json",
+        "type": "json",
+        "value": "{\"username\":\"johndoe\",\"password\":\"MySecretPassword123\"}"
+      },
+      "correlationId.json": {
+        "id": "correlationId.json",
+        "name": "correlationId.json",
+        "type": "json",
+        "value": "{\"correlationId\":\"\",\"passwordHash\":\"\",\"isValid\":true}"
+      }
+    }
+  },
+  "imports": [
+    "github.com/project-flogo/flow",
+    "github.com/project-flogo/contrib/activity/noop",
+    "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+    "github.com/tibco/flogo-general/src/app/General/activity/jwt",
+    "github.com/project-flogo/flow/activity/subflow",
+    "github.com/project-flogo/contrib/activity/actreturn",
+    "github.com/tibco/wi-mysql/src/app/MySQL/activity/query",
+    "github.com/tibco/flogo-general/src/app/General/activity/actreply",
+    "github.com/project-flogo/contrib/function/utils",
+    "github.com/project-flogo/contrib/function/string",
+    "github.com/project-flogo/contrib/function/datetime",
+    "github.com/project-flogo/contrib/function/array"
+  ],
+  "contrib": "W3sicmVmIjoiZ2l0aHViLmNvbS90aWJjby9mbG9nby1nZW5lcmFsL3NyYy9hcHAvR2VuZXJhbCIsImlkIjoiR2VuZXJhbCIsInZlcnNpb24iOiIzLjYuMTgiLCJ0YWciOiIzLjYuMTgtYjU5NiIsIm5hbWUiOiJHZW5lcmFsIiwiczNsb2NhdGlvbiI6IlRpYmNvL0dlbmVyYWwiLCJpc1VzZXJFeHRlbnNpb24iOmZhbHNlfSx7InJlZiI6ImdpdGh1Yi5jb20vdGliY28vd2ktbXlzcWwvc3JjL2FwcC9NeVNRTCIsImlkIjoiTXlTUUwiLCJ2ZXJzaW9uIjoiMy40LjciLCJ0YWciOiIzLjQuNy1iMDUiLCJuYW1lIjoiT3JhY2xlIE15U1FMIiwiczNsb2NhdGlvbiI6IlRpYmNvL015U1FMIiwiaXNVc2VyRXh0ZW5zaW9uIjpmYWxzZX1d"
+}

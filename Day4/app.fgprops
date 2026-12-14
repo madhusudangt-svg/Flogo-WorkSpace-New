@@ -1,0 +1,57 @@
+{
+  "type": "flogo:properties",
+  "data": {
+    "defaultProfile": "default",
+    "properties": [
+      {
+        "name": "DB_HOST",
+        "type": "string"
+      },
+      {
+        "name": "DB_PORT",
+        "type": "float64"
+      },
+      {
+        "name": "DB_NAME",
+        "type": "string"
+      },
+      {
+        "name": "DB_USER",
+        "type": "string"
+      },
+      {
+        "name": "DB_PASSWORD",
+        "type": "string"
+      },
+      {
+        "name": "JWT_SECRET",
+        "type": "string"
+      },
+      {
+        "name": "HTTP_PORT",
+        "type": "float64"
+      },
+      {
+        "name": "JWT_HEADER",
+        "type": "string"
+      },
+      {
+        "name": "JWT_ALGORITHM",
+        "type": "string"
+      }
+    ],
+    "profiles": {
+      "default": {
+        "DB_HOST": "localhost",
+        "DB_PORT": 3306,
+        "DB_NAME": "flogo_auth_db",
+        "DB_USER": "root",
+        "DB_PASSWORD": "SECRET:K8qNrcRB+tBzMXoDaBMUDZXzXA==",
+        "JWT_SECRET": "SECRET:rRy0r5DRmp2RtIeYOvY5ZlUvg+KhH30b0QflcfMEjDw2vTz/qPhQCEf7EBhCRWvFuA==",
+        "HTTP_PORT": 8085,
+        "JWT_HEADER": "{\"alg\":\"HS256\",\"typ\":\"JWT\"}",
+        "JWT_ALGORITHM": "HS256"
+      }
+    }
+  }
+}

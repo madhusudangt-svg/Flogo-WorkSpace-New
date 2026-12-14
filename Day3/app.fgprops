@@ -1,0 +1,22 @@
+{
+  "type": "flogo:properties",
+  "data": {
+    "defaultProfile": "default",
+    "properties": [
+      {
+        "name": "MCP_PORT",
+        "type": "string"
+      },
+      {
+        "name": "MCP_ENDPOINT",
+        "type": "string"
+      }
+    ],
+    "profiles": {
+      "default": {
+        "MCP_PORT": "8082",
+        "MCP_ENDPOINT": "/mcp"
+      }
+    }
+  }
+}

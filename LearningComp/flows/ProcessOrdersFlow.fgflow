@@ -1,0 +1,166 @@
+{
+  "type": "flogo:flow",
+  "data": {
+    "name": "ProcessOrdersFlow",
+    "description": "",
+    "links": [
+      {
+        "id": 1,
+        "from": "StartActivity",
+        "to": "GetOrder",
+        "type": "label",
+        "label": "StartActivity to GetOrder"
+      },
+      {
+        "id": 2,
+        "from": "GetOrder",
+        "to": "BuildKitchenList",
+        "type": "label",
+        "label": "GetOrder to BuildKitchenList"
+      },
+      {
+        "id": 3,
+        "from": "BuildKitchenList",
+        "to": "LogMessage",
+        "type": "label",
+        "label": "BuildKitchenList to LogMessage"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "StartActivity",
+        "name": "StartActivity",
+        "description": "NoOp Activity",
+        "activity": {
+          "ref": "github.com/project-flogo/contrib/activity/noop"
+        }
+      },
+      {
+        "id": "GetOrder",
+        "name": "GetOrder",
+        "description": "Mapper Activity",
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+          "input": {
+            "input": {
+              "mapping": {
+                "orderId": 1,
+                "items": [
+                  {
+                    "itemName": "ITEM-1",
+                    "price": 250,
+                    "qty": 2
+                  },
+                  {
+                    "itemName": "ITEM-2",
+                    "price": 40,
+                    "qty": 1
+                  },
+                  {
+                    "itemName": "ITEM-3",
+                    "price": 300,
+                    "qty": 1
+                  }
+                ]
+              }
+            }
+          },
+          "schemas": {
+            "input": {
+              "input": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"orderId\":{\"type\":\"string\"},\"items\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"itemName\":{\"type\":\"string\"},\"price\":{\"type\":\"number\"},\"qty\":{\"type\":\"number\"}},\"required\":[\"itemName\",\"price\",\"qty\"]}}}}",
+                "fe_metadata": "{\r\n  \"orderId\": \"ORD-101\",\r\n  \"items\": [\r\n    { \"itemName\": \"Biryani\", \"price\": 250, \"qty\": 2 },\r\n    { \"itemName\": \"Coke\",    \"price\": 40,  \"qty\": 1 },\r\n    { \"itemName\": \"Kebab\",   \"price\": 300, \"qty\": 1 }\r\n  ]\r\n}"
+              }
+            },
+            "output": {
+              "output": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"orderId\":{\"type\":\"string\"},\"items\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"itemName\":{\"type\":\"string\"},\"price\":{\"type\":\"number\"},\"qty\":{\"type\":\"number\"}},\"required\":[\"itemName\",\"price\",\"qty\"]}}}}",
+                "fe_metadata": "{\n  \"orderId\": \"ORD-101\",\n  \"items\": [\n    {\n      \"itemName\": \"Biryani\",\n      \"price\": 250,\n      \"qty\": 2\n    },\n    {\n      \"itemName\": \"Coke\",\n      \"price\": 40,\n      \"qty\": 1\n    },\n    {\n      \"itemName\": \"Kebab\",\n      \"price\": 300,\n      \"qty\": 1\n    }\n  ]\n}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      },
+      {
+        "id": "BuildKitchenList",
+        "name": "BuildKitchenList",
+        "description": "Mapper Activity",
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+          "input": {
+            "input": {
+              "mapping": {
+                "@foreach($activity[GetOrder].output.items, item, $loop[item].price > 100)": {
+                  "=": "$loop"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "LogMessage",
+        "name": "LogMessage",
+        "description": "Simple Log Message Activity",
+        "type": "iterator",
+        "settings": {
+          "iterate": "=$activity[BuildKitchenList].output",
+          "accumulate": false
+        },
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/log",
+          "input": {
+            "Log Level": "INFO",
+            "flowInfo": false,
+            "message": "=$iteration[value].itemName",
+            "logLevel": "",
+            "loggerName": "",
+            "fieldPrefix": ""
+          },
+          "schemas": {
+            "input": {
+              "dynamicLogFields": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      }
+    ],
+    "fe_metadata": "eyJTdGFydEFjdGl2aXR5Ijp7IngiOjU5LCJ5Ijo4MH0sIkdldE9yZGVyIjp7IngiOjIwMiwieSI6NzF9LCJCdWlsZEtpdGNoZW5MaXN0Ijp7IngiOjQzOSwieSI6NzN9LCJMb2dNZXNzYWdlIjp7IngiOjczNSwieSI6NzR9fQ==",
+    "metadata": {
+      "input": [],
+      "output": [],
+      "fe_metadata": {}
+    },
+    "triggerHandlers": [
+      {
+        "trigger": "trigger://TimerTrigger.fgtrigger",
+        "action": {},
+        "settings": {
+          "Scheduler Options": "Timer",
+          "Start Time": "",
+          "Repeating": false,
+          "Delayed Start": false,
+          "Time Interval": 1,
+          "Interval Unit": "Second",
+          "Cron Expression": "CRON_TZ=Asia/Calcutta * * * * *"
+        }
+      }
+    ]
+  },
+  "imports": [
+    "github.com/project-flogo/flow",
+    "github.com/project-flogo/contrib/activity/noop",
+    "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+    "github.com/tibco/flogo-general/src/app/General/activity/log",
+    "github.com/project-flogo/contrib/function/array"
+  ],
+  "contrib": "W3sicmVmIjoiZ2l0aHViLmNvbS90aWJjby9mbG9nby1nZW5lcmFsL3NyYy9hcHAvR2VuZXJhbCIsImlkIjoiR2VuZXJhbCIsInZlcnNpb24iOiIzLjYuMTgiLCJ0YWciOiIzLjYuMTgtYjU5NiIsIm5hbWUiOiJHZW5lcmFsIiwiczNsb2NhdGlvbiI6IlRpYmNvL0dlbmVyYWwiLCJpc1VzZXJFeHRlbnNpb24iOmZhbHNlfV0="
+}

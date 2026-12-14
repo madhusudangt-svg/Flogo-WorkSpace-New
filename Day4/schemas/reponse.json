@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Operation completed successfully",
+  "data": {
+    "userId": 1,
+    "username": "johndoe",
+    "email": "john@example.com",
+    "fullName": "John Doe",
+    "role": "USER",
+    "token": "eyJhbGciOiJIUzI1NiIs...",
+    "tokenType": "Bearer"
+  },
+  "error": {
+    "code": "ERR_NONE",
+    "details": ""
+  },
+  "meta": {
+    "correlationId": "550e8400-e29b-41d4-a716-446655440000",
+    "timestamp": "2026-12-11T12:00:00Z"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "type": "flogo:flow",
+  "data": {
+    "name": "SubFlow_StructuredLogger",
+    "description": "",
+    "links": [
+      {
+        "id": 1,
+        "from": "StartActivity",
+        "to": "LogMessage",
+        "type": "label",
+        "label": "StartActivity to LogMessage"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "StartActivity",
+        "name": "StartActivity",
+        "description": "NoOp Activity",
+        "activity": {
+          "ref": "github.com/project-flogo/contrib/activity/noop"
+        }
+      },
+      {
+        "id": "LogMessage",
+        "name": "LogMessage",
+        "description": "Simple Log Message Activity",
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/log",
+          "input": {
+            "Log Level": "INFO",
+            "flowInfo": false,
+            "message": "=string.concat(\"[\", $flow.flowName, \" | \", $flow.step, \"] \", $flow.message)",
+            "logLevel": "",
+            "loggerName": "",
+            "fieldPrefix": ""
+          },
+          "schemas": {
+            "input": {
+              "dynamicLogFields": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      }
+    ],
+    "fe_metadata": "eyJTdGFydEFjdGl2aXR5Ijp7IngiOjc0LCJ5IjoxNjh9LCJMb2dNZXNzYWdlIjp7IngiOjI0OSwieSI6MTYwfX0=",
+    "metadata": {
+      "input": [
+        {
+          "name": "correlationId",
+          "type": "string"
+        },
+        {
+          "name": "flowName",
+          "type": "string"
+        },
+        {
+          "name": "step",
+          "type": "string"
+        },
+        {
+          "name": "level",
+          "type": "string"
+        },
+        {
+          "name": "message",
+          "type": "string"
+        }
+      ],
+      "output": [],
+      "fe_metadata": {
+        "input": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"correlationId\":{\"type\":\"string\"},\"flowName\":{\"type\":\"string\"},\"step\":{\"type\":\"string\"},\"level\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"}}}"
+      }
+    },
+    "fe_cachedSchemas": {
+      "userRegisterRequest.json": {
+        "id": "userRegisterRequest.json",
+        "name": "userRegisterRequest.json",
+        "type": "json",
+        "value": "{\"username\":\"johndoe\",\"email\":\"john@example.com\",\"password\":\"MySecretPassword123\",\"fullName\":\"John Doe\"}"
+      },
+      "reponse.json": {
+        "id": "reponse.json",
+        "name": "reponse.json",
+        "type": "json",
+        "value": "{\"success\":true,\"statusCode\":200,\"message\":\"Operation completed successfully\",\"data\":{\"userId\":1,\"username\":\"johndoe\",\"email\":\"john@example.com\",\"fullName\":\"John Doe\",\"role\":\"USER\",\"token\":\"eyJhbGciOiJIUzI1NiIs...\",\"tokenType\":\"Bearer\"},\"error\":{\"code\":\"ERR_NONE\",\"details\":\"\"},\"meta\":{\"correlationId\":\"550e8400-e29b-41d4-a716-446655440000\",\"timestamp\":\"2026-12-11T12:00:00Z\"}}"
+      }
+    }
+  },
+  "imports": [
+    "github.com/project-flogo/flow",
+    "github.com/project-flogo/contrib/activity/noop",
+    "github.com/tibco/flogo-general/src/app/General/activity/log",
+    "github.com/project-flogo/contrib/function/string"
+  ],
+  "contrib": "W3sicmVmIjoiZ2l0aHViLmNvbS90aWJjby9mbG9nby1nZW5lcmFsL3NyYy9hcHAvR2VuZXJhbCIsImlkIjoiR2VuZXJhbCIsInZlcnNpb24iOiIzLjYuMTgiLCJ0YWciOiIzLjYuMTgtYjU5NiIsIm5hbWUiOiJHZW5lcmFsIiwiczNsb2NhdGlvbiI6IlRpYmNvL0dlbmVyYWwiLCJpc1VzZXJFeHRlbnNpb24iOmZhbHNlfV0="
+}

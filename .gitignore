@@ -1,0 +1,19 @@
+# Compiled Flogo output (regenerated on build)
+bin/
+
+# Go build artifacts
+*.exe
+*.test
+*.out
+
+# Editor / OS noise
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Secrets and local overrides (never commit)
+.env
+*.local
+*-local.fgprops

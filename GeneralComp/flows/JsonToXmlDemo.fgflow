@@ -1,0 +1,220 @@
+{
+  "type": "flogo:flow",
+  "data": {
+    "name": "JsonToXmlDemo",
+    "description": "",
+    "links": [
+      {
+        "id": 1,
+        "from": "StartActivity",
+        "to": "Mapper",
+        "type": "label",
+        "label": "StartActivity to Mapper"
+      },
+      {
+        "id": 2,
+        "from": "Mapper",
+        "to": "JSONToXML",
+        "type": "label",
+        "label": "Mapper to JSONToXML"
+      },
+      {
+        "id": 3,
+        "from": "JSONToXML",
+        "to": "LOG_JSON_TO_XML",
+        "type": "label",
+        "label": "JSONToXML to LogMessage"
+      },
+      {
+        "id": 4,
+        "from": "LOG_JSON_TO_XML",
+        "to": "XMLToJSON",
+        "type": "label",
+        "label": "LogMessage to XMLToJSON"
+      },
+      {
+        "id": 5,
+        "from": "XMLToJSON",
+        "to": "LOG_XML_TO_JSON",
+        "type": "label",
+        "label": "XMLToJSON to LogMessage"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "StartActivity",
+        "name": "StartActivity",
+        "description": "NoOp Activity",
+        "activity": {
+          "ref": "github.com/project-flogo/contrib/activity/noop"
+        }
+      },
+      {
+        "id": "Mapper",
+        "name": "Mapper",
+        "description": "Mapper Activity",
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+          "input": {
+            "input": {
+              "mapping": {
+                "Employee": {
+                  "id": 510,
+                  "name": "G T Madhusudan",
+                  "department": "Openstack"
+                }
+              }
+            }
+          },
+          "schemas": {
+            "input": {
+              "input": "schema://jsonToXmlCov.json"
+            },
+            "output": {
+              "output": {
+                "type": "json",
+                "value": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"Employee\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"integer\"\n        },\n        \"name\": {\n          \"type\": \"string\"\n        },\n        \"department\": {\n          \"type\": \"string\"\n        }\n      }\n    }\n  }\n}",
+                "fe_metadata": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"Employee\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"integer\"\n        },\n        \"name\": {\n          \"type\": \"string\"\n        },\n        \"department\": {\n          \"type\": \"string\"\n        }\n      }\n    }\n  }\n}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      },
+      {
+        "id": "JSONToXML",
+        "name": "JSONToXML",
+        "description": "Converts JSON into XML string",
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/jsontoxml",
+          "input": {
+            "jsonString": "=coerce.toString($activity[Mapper].output.Employee)"
+          }
+        }
+      },
+      {
+        "id": "LOG_JSON_TO_XML",
+        "name": "LOG_JSON_TO_XML",
+        "description": "Simple Log Message Activity",
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/log",
+          "input": {
+            "Log Level": "INFO",
+            "flowInfo": false,
+            "message": "=string.concat(\"JSON TO XML ==> \", $activity[JSONToXML].xmlString)",
+            "logLevel": "",
+            "loggerName": "",
+            "fieldPrefix": ""
+          },
+          "schemas": {
+            "input": {
+              "dynamicLogFields": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      },
+      {
+        "id": "XMLToJSON",
+        "name": "XMLToJSON",
+        "description": "Converts XML string into JSON object",
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/xmltojson",
+          "input": {
+            "xmlString": "=$activity[JSONToXML].xmlString",
+            "ordered": false,
+            "typeCast": false
+          }
+        }
+      },
+      {
+        "id": "LOG_XML_TO_JSON",
+        "name": "LOG_XML_TO_JSON",
+        "description": "Simple Log Message Activity",
+        "activity": {
+          "ref": "github.com/tibco/flogo-general/src/app/General/activity/log",
+          "input": {
+            "Log Level": "INFO",
+            "flowInfo": false,
+            "message": "=string.concat(\"XML TO JSON ==> \", coerce.toString($activity[XMLToJSON].jsonObject))",
+            "logLevel": "",
+            "loggerName": "",
+            "fieldPrefix": ""
+          },
+          "schemas": {
+            "input": {
+              "dynamicLogFields": {
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+              }
+            }
+          },
+          "feSchemaMap": {}
+        }
+      }
+    ],
+    "fe_metadata": "eyJTdGFydEFjdGl2aXR5Ijp7IngiOjQwLCJ5IjoxNDh9LCJNYXBwZXIiOnsieCI6NTEsInkiOjMwOX0sIkpTT05Ub1hNTCI6eyJ4IjoyNjgsInkiOjMwOH0sIkxPR19KU09OX1RPX1hNTCI6eyJ4Ijo1MTUsInkiOjMwNn0sIlhNTFRvSlNPTiI6eyJ4Ijo3NCwieSI6NDgwfSwiTE9HX1hNTF9UT19KU09OIjp7IngiOjMyMCwieSI6NDc5fX0=",
+    "metadata": {
+      "input": [],
+      "output": [],
+      "fe_metadata": {}
+    },
+    "triggerHandlers": [
+      {
+        "trigger": "trigger://TimerTrigger.fgtrigger",
+        "action": {},
+        "settings": {
+          "Scheduler Options": "Timer",
+          "Start Time": "",
+          "Repeating": false,
+          "Delayed Start": false,
+          "Time Interval": 1,
+          "Interval Unit": "Second",
+          "Cron Expression": "CRON_TZ=Asia/Calcutta * * * * *"
+        }
+      }
+    ],
+    "fe_cachedSchemas": {
+      "jsonToXmlCov.json": {
+        "id": "jsonToXmlCov.json",
+        "name": "jsonToXmlCov.json",
+        "type": "json",
+        "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"Employee\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\"},\"name\":{\"type\":\"string\"},\"department\":{\"type\":\"string\"}}}}}"
+      },
+      "order.json": {
+        "id": "order.json",
+        "name": "order.json",
+        "type": "json",
+        "value": "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"Order\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"format\":\"int64\"},\"petId\":{\"type\":\"integer\",\"format\":\"int64\"},\"quantity\":{\"type\":\"integer\",\"format\":\"int32\"},\"shipDate\":{\"type\":\"string\",\"format\":\"date-time\"},\"status\":{\"type\":\"string\",\"description\":\"Order status\",\"enum\":[\"placed\",\"approved\",\"delivered\"]},\"complete\":{\"type\":\"boolean\"}},\"required\":[\"id\",\"petId\",\"quantity\"]}"
+      },
+      "orderItem.json": {
+        "id": "orderItem.json",
+        "name": "orderItem.json",
+        "type": "json",
+        "value": "{\"quantity\":6,\"status\":\"placed\"}"
+      },
+      "sharedDataResponse.json": {
+        "id": "sharedDataResponse.json",
+        "name": "sharedDataResponse.json",
+        "type": "json",
+        "value": "{\"newCount\":1,\"priority\":\"HIGH_PRIORITY_BULK\",\"summary\":\"Qty: 6 | Status: placed\"}"
+      }
+    }
+  },
+  "imports": [
+    "github.com/project-flogo/flow",
+    "github.com/project-flogo/contrib/activity/noop",
+    "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+    "github.com/tibco/flogo-general/src/app/General/activity/jsontoxml",
+    "github.com/tibco/flogo-general/src/app/General/activity/log",
+    "github.com/tibco/flogo-general/src/app/General/activity/xmltojson",
+    "github.com/project-flogo/contrib/function/coerce",
+    "github.com/project-flogo/contrib/function/string"
+  ],
+  "contrib": "W3sicmVmIjoiZ2l0aHViLmNvbS90aWJjby9mbG9nby1nZW5lcmFsL3NyYy9hcHAvR2VuZXJhbCIsImlkIjoiR2VuZXJhbCIsInZlcnNpb24iOiIzLjYuMTgiLCJ0YWciOiIzLjYuMTgtYjU5NiIsIm5hbWUiOiJHZW5lcmFsIiwiczNsb2NhdGlvbiI6IlRpYmNvL0dlbmVyYWwiLCJpc1VzZXJFeHRlbnNpb24iOmZhbHNlfV0="
+}

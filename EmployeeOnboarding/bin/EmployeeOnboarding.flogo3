@@ -1,0 +1,979 @@
+{
+  "name": "EmployeeOnboarding",
+  "type": "flogo:app",
+  "version": "1.0.0",
+  "description": "EmpOnboarding",
+  "appModel": "1.1.1",
+  "contrib": "W3siaWQiOiJHZW5lcmFsIiwiaXNVc2VyRXh0ZW5zaW9uIjpmYWxzZSwibmFtZSI6IkdlbmVyYWwiLCJyZWYiOiJnaXRodWIuY29tL3RpYmNvL2Zsb2dvLWdlbmVyYWwvc3JjL2FwcC9HZW5lcmFsIiwiczNsb2NhdGlvbiI6IlRpYmNvL0dlbmVyYWwiLCJ0YWciOiIzLjYuMTgtYjU5NiIsInZlcnNpb24iOiIzLjYuMTgifV0=",
+  "metadata": {
+    "endpoints": [
+      {
+        "protocol": "http",
+        "port": "8080",
+        "title": "ReceiveHTTPMessage",
+        "spec": {
+          "name": "EmployeeOnboarding",
+          "version": "1.0.0"
+        },
+        "swagger": {
+          "definitions": {
+            "schema1": {
+              "properties": {
+                "address": {
+                  "properties": {
+                    "city": {
+                      "type": "string"
+                    },
+                    "geo": {
+                      "properties": {
+                        "lat": {
+                          "type": "string"
+                        },
+                        "lng": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "street": {
+                      "type": "string"
+                    },
+                    "suite": {
+                      "type": "string"
+                    },
+                    "zipcode": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "errorCode": {
+                  "type": "string"
+                },
+                "errorMessage": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "number"
+                },
+                "isValid": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "schema2": {
+              "properties": {
+                "employeeId": {
+                  "type": "number"
+                },
+                "fullName": {
+                  "type": "string"
+                },
+                "managerId": {
+                  "type": "number"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "schema3": {
+              "properties": {
+                "assignedManager": {
+                  "properties": {
+                    "departmentCity": {
+                      "type": "string"
+                    },
+                    "managerEmail": {
+                      "type": "string"
+                    },
+                    "managerId": {
+                      "type": "number"
+                    },
+                    "managerName": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "employee": {
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "errorCode": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "info": {
+            "description": "The REST Trigger exposes RESTful endpoints that listen for incoming HTTP requests and start a flow based on the defined resource and operation.",
+            "title": "EmployeeOnboarding",
+            "version": "1.0.0"
+          },
+          "paths": {
+            "/api/v1/employees/onboard": {
+              "post": {
+                "consumes": [
+                  "application/json"
+                ],
+                "operationId": "post_api_v1_employees_onboard",
+                "parameters": [
+                  {
+                    "description": "Request parameter",
+                    "in": "header",
+                    "name": "Authorization",
+                    "required": false,
+                    "type": "string"
+                  },
+                  {
+                    "description": "request body parameter",
+                    "in": "body",
+                    "name": "body",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/schema2"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Rest Response",
+                    "schema": {
+                      "$ref": "#/definitions/schema3"
+                    }
+                  }
+                },
+                "summary": "OnboardEmployee"
+              }
+            },
+            "/manager/{managerId}": {
+              "get": {
+                "operationId": "get_manager_managerId",
+                "parameters": [
+                  {
+                    "description": "Request parameter",
+                    "in": "path",
+                    "name": "managerId",
+                    "required": true,
+                    "type": "string"
+                  },
+                  {
+                    "description": "Request parameter",
+                    "in": "header",
+                    "name": "Authorization",
+                    "required": false,
+                    "type": "string"
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Rest Response",
+                    "schema": {
+                      "$ref": "#/definitions/schema1"
+                    }
+                  }
+                },
+                "summary": "GetManager"
+              }
+            }
+          },
+          "swagger": "2.0"
+        }
+      }
+    ],
+    "flogoVersion": "3.0.0",
+    "flogoLibs": []
+  },
+  "imports": [
+    "github.com/project-flogo/flow",
+    "github.com/project-flogo/contrib/activity/noop",
+    "github.com/project-flogo/contrib/activity/actreturn",
+    "github.com/tibco/flogo-general/src/app/General/activity/rest",
+    "github.com/project-flogo/contrib/function/string",
+    "github.com/tibco/flogo-general/src/app/General/trigger/rest",
+    "github.com/tibco/flogo-general/src/app/General/activity/log",
+    "github.com/project-flogo/contrib/function/coerce",
+    "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+    "github.com/project-flogo/flow/activity/subflow"
+  ],
+  "properties": [
+    {
+      "name": "PORT",
+      "type": "float64",
+      "value": 8080
+    },
+    {
+      "name": "GET_MANAGER_BY_ID",
+      "type": "string",
+      "value": "https://jsonplaceholder.typicode.com/users/{managerId}"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "ReceiveHTTPMessage.fgtrigger",
+      "ref": "github.com/tibco/flogo-general/src/app/General/trigger/rest",
+      "name": "tibco-wi-rest",
+      "description": "The REST Trigger exposes RESTful endpoints that listen for incoming HTTP requests and start a flow based on the defined resource and operation.",
+      "settings": {
+        "APISpecUpdate": false,
+        "apiVersion": "1.0.0",
+        "authenticationType": "Basic",
+        "caCertificate": "",
+        "maxRequestBodySize": 15,
+        "password": "SECRET:bXL/tZKOFM2InBLRAyke56WCHjfoPg==",
+        "port": "=$property[\"PORT\"]",
+        "readHeaderTimeout": 3,
+        "readTimeout": 15,
+        "secureConnection": false,
+        "serverKey": "",
+        "swagger": "",
+        "swaggerVersion": "v2",
+        "username": "isteer"
+      },
+      "handlers": [
+        {
+          "Parent": null,
+          "name": "GetManager.fgflow",
+          "settings": {
+            "Method": "GET",
+            "OutputValidation": false,
+            "Path": "/manager/{managerId}",
+            "reqType": "application/json"
+          },
+          "actions": null,
+          "action": {
+            "ref": "github.com/project-flogo/flow",
+            "settings": {
+              "flowURI": "res://flow:GetManager.fgflow"
+            },
+            "input": {
+              "pathParams": {
+                "mapping": {
+                  "managerId": "=$.pathParams.managerId"
+                }
+              }
+            },
+            "output": {
+              "code": "=$.code",
+              "data": "=$.data"
+            }
+          },
+          "reply": {
+            "code": 200,
+            "configureResponseCodes": false,
+            "message": ""
+          },
+          "schemas": {
+            "output": {
+              "headers": {
+                "fe_metadata": "[{\"parameterName\":\"Accept\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Charset\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Encoding\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Authorization\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Connection\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Length\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Type\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Cookie\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Pragma\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false}]",
+                "type": "json",
+                "value": "{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}},\"required\":[]}"
+              },
+              "pathParams": {
+                "fe_metadata": "[{\"parameterName\":\"managerId\",\"type\":\"string\"}]",
+                "type": "json",
+                "value": "{\"type\":\"object\",\"properties\":{\"managerId\":{\"type\":\"string\"}},\"required\":[]}"
+              }
+            },
+            "reply": {
+              "data": "schema://manager.json",
+              "responseBody": {
+                "fe_metadata": "{\"type\":\"object\",\"properties\":{\"body\":{\"type\":\"any\"},\"headers\":{\"type\":\"object\"}}}",
+                "type": "json",
+                "value": "{\"type\":\"object\",\"properties\":{\"body\":{\"type\":\"any\"},\"headers\":{\"type\":\"object\"}}}"
+              }
+            }
+          }
+        },
+        {
+          "Parent": null,
+          "name": "OnboardEmployee.fgflow",
+          "settings": {
+            "Method": "POST",
+            "OutputValidation": false,
+            "Path": "/api/v1/employees/onboard",
+            "reqType": "application/json"
+          },
+          "actions": null,
+          "action": {
+            "ref": "github.com/project-flogo/flow",
+            "settings": {
+              "flowURI": "res://flow:OnboardEmployee.fgflow"
+            },
+            "input": {
+              "body": "=$.body"
+            },
+            "output": {
+              "code": "=$.code",
+              "data": "=$.data"
+            }
+          },
+          "reply": {
+            "code": 200,
+            "configureResponseCodes": false,
+            "message": ""
+          },
+          "schemas": {
+            "output": {
+              "body": {
+                "fe_metadata": "{\"employeeId\":0,\"fullName\":\"undefined\",\"managerId\":0,\"role\":\"undefined\"}",
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"employeeId\":{\"type\":\"number\"},\"fullName\":{\"type\":\"string\"},\"managerId\":{\"type\":\"number\"},\"role\":{\"type\":\"string\"}}}"
+              },
+              "headers": {
+                "fe_metadata": "[{\"parameterName\":\"Accept\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Charset\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Encoding\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Authorization\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Connection\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Length\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Type\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Cookie\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Pragma\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false}]",
+                "type": "json",
+                "value": "{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}},\"required\":[]}"
+              }
+            },
+            "reply": {
+              "data": "schema://responseBody.json",
+              "responseBody": {
+                "fe_metadata": "{\"type\":\"object\",\"properties\":{\"body\":{\"type\":\"any\"},\"headers\":{\"type\":\"object\"}}}",
+                "type": "json",
+                "value": "{\"type\":\"object\",\"properties\":{\"body\":{\"type\":\"any\"},\"headers\":{\"type\":\"object\"}}}"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "flow:GetManager.fgflow",
+      "data": {
+        "description": "",
+        "explicitReply": true,
+        "fe_cachedSchemas": {
+          "OnboardRequest.json": {
+            "id": "OnboardRequest.json",
+            "name": "OnboardRequest.json",
+            "type": "json",
+            "value": "{\"employeeId\":0,\"fullName\":\"undefined\",\"managerId\":0,\"role\":\"undefined\"}"
+          },
+          "manager.json": {
+            "id": "manager.json",
+            "name": "manager.json",
+            "type": "json",
+            "value": "{\"isValid\":true,\"errorCode\":\"\",\"errorMessage\":\"\",\"id\":0,\"name\":\"\",\"email\":\"\",\"address\":{\"street\":\"Kulas Light\",\"suite\":\"Apt. 556\",\"city\":\"Gwenborough\",\"zipcode\":\"92998-3874\",\"geo\":{\"lat\":\"-37.3159\",\"lng\":\"81.1496\"}}}"
+          },
+          "responseBody.json": {
+            "id": "responseBody.json",
+            "name": "responseBody.json",
+            "type": "json",
+            "value": "{\"errorCode\":\"INVALID_MANAGER\",\"message\":\"The provided managerId does not exist in the HR directory.\",\"status\":\"ONBOARDED\",\"employee\":{\"id\":101,\"name\":\"Aarav Sharma\",\"role\":\"Integration Architect\"},\"assignedManager\":{\"managerId\":3,\"managerName\":\"Clementine Bauch\",\"managerEmail\":\"Nathan@yesenia.net\",\"departmentCity\":\"McKenziehaven\"}}"
+          }
+        },
+        "fe_metadata": "eyJTdGFydEFjdGl2aXR5Ijp7IngiOjEwNCwieSI6MTczfSwiUmV0dXJuMSI6eyJ4IjozNDAsInkiOjI5M30sIkludm9rZVJFU1RTZXJ2aWNlIjp7IngiOjMyMCwieSI6MTYzfSwiUmV0dXJuMiI6eyJ4Ijo2OTUsInkiOjMwMX0sIkxvZ01lc3NhZ2UiOnsieCI6NjYwLCJ5IjoxNjN9LCJSZXR1cm4iOnsieCI6OTAyLCJ5IjoxNjF9fQ==",
+        "links": [
+          {
+            "from": "StartActivity",
+            "id": 1,
+            "label": "StartActivity to Return1",
+            "to": "Return1",
+            "type": "expression",
+            "value": "($flow.pathParams.managerId == null || coerce.toInt($flow.pathParams.managerId) \u003c= 0)"
+          },
+          {
+            "from": "StartActivity",
+            "id": 2,
+            "label": "StartActivity to InvokeRESTService",
+            "to": "InvokeRESTService",
+            "type": "exprOtherwise"
+          },
+          {
+            "from": "InvokeRESTService",
+            "id": 3,
+            "label": "InvokeRESTService to Return2",
+            "to": "Return2",
+            "type": "expression",
+            "value": "$activity[InvokeRESTService].statusCode == 404"
+          },
+          {
+            "from": "InvokeRESTService",
+            "id": 4,
+            "label": "InvokeRESTService to LogMessage",
+            "to": "LogMessage",
+            "type": "expression",
+            "value": "$activity[InvokeRESTService].statusCode == 200"
+          },
+          {
+            "from": "LogMessage",
+            "id": 5,
+            "label": "LogMessage to Return",
+            "to": "Return",
+            "type": "label"
+          }
+        ],
+        "metadata": {
+          "fe_metadata": {
+            "input": "{\"type\":\"object\",\"title\":\"ReceiveHTTPMessage\",\"properties\":{\"pathParams\":{\"type\":\"object\",\"properties\":{\"managerId\":{\"type\":\"string\"}},\"required\":[]},\"headers\":{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}},\"required\":[]},\"requestURI\":{\"type\":\"string\",\"required\":false},\"method\":{\"type\":\"string\",\"required\":false}}}",
+            "output": "{\"type\":\"object\",\"title\":\"Inputs\",\"properties\":{\"code\":{\"type\":\"integer\"},\"data\":{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"isValid\":{\"type\":\"boolean\"},\"errorCode\":{\"type\":\"string\"},\"errorMessage\":{\"type\":\"string\"},\"id\":{\"type\":\"number\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\"},\"address\":{\"type\":\"object\",\"properties\":{\"street\":{\"type\":\"string\"},\"suite\":{\"type\":\"string\"},\"city\":{\"type\":\"string\"},\"zipcode\":{\"type\":\"string\"},\"geo\":{\"type\":\"object\",\"properties\":{\"lat\":{\"type\":\"string\"},\"lng\":{\"type\":\"string\"}}}}}}}},\"required\":[]}"
+          },
+          "input": [
+            {
+              "name": "pathParams",
+              "schema": {
+                "type": "json",
+                "value": "{\"managerId\":{\"type\":\"string\"}}"
+              },
+              "type": "object"
+            },
+            {
+              "name": "headers",
+              "schema": {
+                "type": "json",
+                "value": "{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}}"
+              },
+              "type": "object"
+            },
+            {
+              "name": "requestURI",
+              "type": "string"
+            },
+            {
+              "name": "method",
+              "type": "string"
+            }
+          ],
+          "output": [
+            {
+              "name": "code",
+              "type": "integer"
+            },
+            {
+              "name": "data",
+              "schema": {
+                "type": "json",
+                "value": "{\"isValid\":{\"type\":\"boolean\"},\"errorCode\":{\"type\":\"string\"},\"errorMessage\":{\"type\":\"string\"},\"id\":{\"type\":\"number\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\"},\"address\":{\"type\":\"object\",\"properties\":{\"street\":{\"type\":\"string\"},\"suite\":{\"type\":\"string\"},\"city\":{\"type\":\"string\"},\"zipcode\":{\"type\":\"string\"},\"geo\":{\"type\":\"object\",\"properties\":{\"lat\":{\"type\":\"string\"},\"lng\":{\"type\":\"string\"}}}}}}"
+              },
+              "type": "object"
+            }
+          ]
+        },
+        "name": "GetManager",
+        "tasks": [
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/noop"
+            },
+            "description": "NoOp Activity",
+            "id": "StartActivity",
+            "name": "StartActivity"
+          },
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/actreturn",
+              "settings": {
+                "mappings": {
+                  "code": 400,
+                  "data": {
+                    "mapping": {
+                      "errorCode": "BAD_REQUEST",
+                      "errorMessage": "=string.concat(\"The provided manager ID is invalid: \", $flow.pathParams.managerId)",
+                      "isValid": false
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Simple Return Activity",
+            "id": "Return1",
+            "name": "Return1"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "Client Certificate": "",
+                "Client Key": "",
+                "Method": "GET",
+                "Server Certificate": "",
+                "Timeout": 0,
+                "Uri": "=$property[\"GET_MANAGER_BY_ID\"]",
+                "Use certificate for verification": false,
+                "authorization": false,
+                "authorizationConn": "",
+                "configureAPISpec": false,
+                "disableKeepAlives": false,
+                "disableSSLVerification": false,
+                "enableSSRFProtection": false,
+                "encodePathParams": true,
+                "followRedirects": true,
+                "host": "",
+                "mutualAuth": false,
+                "pathParams": {
+                  "mapping": {
+                    "managerId": "=$flow.pathParams.managerId"
+                  }
+                },
+                "proxy": "",
+                "requestType": "application/json",
+                "resourcePath": "",
+                "serviceUrl": "",
+                "ssrfAllowList": "",
+                "swagger": ""
+              },
+              "output": {
+                "configureResponseCodes": false,
+                "responseOutput": "JSON Object",
+                "responseType": "application/json",
+                "throwError": false
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/rest",
+              "schemas": {
+                "input": {
+                  "dynamicRequestHeaders": {
+                    "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"Header\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"Header\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+                  },
+                  "headers": {
+                    "fe_metadata": "[{\"parameterName\":\"Accept\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Charset\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Encoding\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false}, {\"parameterName\":\"Authorization\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Type\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Length\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Connection\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Cookie\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Pragma\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false}]",
+                    "type": "json",
+                    "value": "{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}},\"required\":[]}"
+                  },
+                  "pathParams": {
+                    "fe_metadata": "[{\"parameterName\":\"managerId\",\"type\":\"string\"}]",
+                    "type": "json",
+                    "value": "{\"type\":\"object\",\"properties\":{\"managerId\":{\"type\":\"string\"}},\"required\":[]}"
+                  }
+                },
+                "output": {
+                  "headers": {
+                    "fe_metadata": "[{\"parameterName\":\"Accept\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Charset\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Encoding\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Type\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Length\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Connection\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Cookie\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Pragma\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Set-Cookie\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false}]",
+                    "type": "json",
+                    "value": "{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false},\"Set-Cookie\":{\"type\":\"string\",\"visible\":false}},\"required\":[]}"
+                  },
+                  "responseBody": "schema://manager.json"
+                }
+              }
+            },
+            "description": "Simple REST Activity",
+            "id": "InvokeRESTService",
+            "name": "InvokeRESTService",
+            "settings": {
+              "retryOnError": {
+                "count": 0,
+                "interval": 0
+              }
+            }
+          },
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/actreturn",
+              "settings": {
+                "mappings": {
+                  "code": 404,
+                  "data": {
+                    "mapping": {
+                      "errorCode": "INVALID_MANAGER",
+                      "errorMessage": "The provided managerId does not exist in the HR directory.",
+                      "isValid": false
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Simple Return Activity",
+            "id": "Return2",
+            "name": "Return2"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "Log Level": "INFO",
+                "fieldPrefix": "",
+                "flowInfo": false,
+                "logLevel": "",
+                "loggerName": "",
+                "message": "=string.concat(\"Found the Manager ID with Name : \", $flow.pathParams.managerId)"
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/log",
+              "schemas": {
+                "input": {
+                  "dynamicLogFields": {
+                    "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+                  }
+                }
+              }
+            },
+            "description": "Simple Log Message Activity",
+            "id": "LogMessage",
+            "name": "LogMessage"
+          },
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/actreturn",
+              "settings": {
+                "mappings": {
+                  "code": "=$activity[InvokeRESTService].statusCode",
+                  "data": {
+                    "mapping": {
+                      "address": {
+                        "city": "=$activity[InvokeRESTService].responseBody.address.city"
+                      },
+                      "email": "=$activity[InvokeRESTService].responseBody.email",
+                      "id": "=$activity[InvokeRESTService].responseBody.id",
+                      "isValid": true,
+                      "name": "=$activity[InvokeRESTService].responseBody.name"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Simple Return Activity",
+            "id": "Return",
+            "name": "Return"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow:OnboardEmployee.fgflow",
+      "data": {
+        "description": "",
+        "explicitReply": true,
+        "fe_cachedSchemas": {
+          "OnboardRequest.json": {
+            "id": "OnboardRequest.json",
+            "name": "OnboardRequest.json",
+            "type": "json",
+            "value": "{\"employeeId\":0,\"fullName\":\"undefined\",\"managerId\":0,\"role\":\"undefined\"}"
+          },
+          "manager.json": {
+            "id": "manager.json",
+            "name": "manager.json",
+            "type": "json",
+            "value": "{\"isValid\":true,\"errorCode\":\"\",\"errorMessage\":\"\",\"id\":0,\"name\":\"\",\"email\":\"\",\"address\":{\"street\":\"Kulas Light\",\"suite\":\"Apt. 556\",\"city\":\"Gwenborough\",\"zipcode\":\"92998-3874\",\"geo\":{\"lat\":\"-37.3159\",\"lng\":\"81.1496\"}}}"
+          },
+          "responseBody.json": {
+            "id": "responseBody.json",
+            "name": "responseBody.json",
+            "type": "json",
+            "value": "{\"errorCode\":\"INVALID_MANAGER\",\"message\":\"The provided managerId does not exist in the HR directory.\",\"status\":\"ONBOARDED\",\"employee\":{\"id\":101,\"name\":\"Aarav Sharma\",\"role\":\"Integration Architect\"},\"assignedManager\":{\"managerId\":3,\"managerName\":\"Clementine Bauch\",\"managerEmail\":\"Nathan@yesenia.net\",\"departmentCity\":\"McKenziehaven\"}}"
+          }
+        },
+        "fe_metadata": "eyJTdGFydEFjdGl2aXR5Ijp7IngiOjEwMiwieSI6MTAzfSwiTWFwcGVyIjp7IngiOjMxNSwieSI6OTV9LCJWYWxpZGF0ZV9GdWxsTmFtZSI6eyJ4Ijo2MjUsInkiOjI5fSwiSW52YWxpZF9GdWxsTmFtZSI6eyJ4Ijo4OTAsInkiOjI1fSwiR2V0X01hbmFnZXJfQnlfSWRfU3ViRmxvdyI6eyJ4Ijo2MjgsInkiOjI4MH0sIlN1Y2Nlc3NfRGF0YSI6eyJ4Ijo5NjksInkiOjI4MX0sIkV4Y2VwdGlvbl9IYW5kbGVyIjp7IngiOjk2NCwieSI6NDUzfX0=",
+        "links": [
+          {
+            "from": "StartActivity",
+            "id": 1,
+            "label": "StartActivity to Mapper",
+            "to": "Mapper",
+            "type": "label"
+          },
+          {
+            "from": "Mapper",
+            "id": 2,
+            "label": "Mapper to LogMessage",
+            "to": "Validate_FullName",
+            "type": "expression",
+            "value": "$flow.body.fullName == null || string.len(string.trim($flow.body.fullName)) == 0 || $flow.body.fullName == \"undefined\""
+          },
+          {
+            "from": "Validate_FullName",
+            "id": 3,
+            "label": "LogMessage to Return",
+            "to": "Invalid_FullName",
+            "type": "label"
+          },
+          {
+            "from": "Mapper",
+            "id": 4,
+            "label": "Mapper to StartaSubFlow",
+            "to": "Get_Manager_By_Id_SubFlow",
+            "type": "exprOtherwise"
+          },
+          {
+            "from": "Get_Manager_By_Id_SubFlow",
+            "id": 5,
+            "label": "StartaSubFlow to Return3",
+            "to": "Success_Data",
+            "type": "expression",
+            "value": "$activity[Get_Manager_By_Id_SubFlow].code == 200"
+          },
+          {
+            "from": "Get_Manager_By_Id_SubFlow",
+            "id": 6,
+            "label": "Get_Manager_By_Id_SubFlow to Return4",
+            "to": "Exception_Handler",
+            "type": "exprOtherwise"
+          }
+        ],
+        "metadata": {
+          "fe_metadata": {
+            "input": "{\"type\":\"object\",\"title\":\"ReceiveHTTPMessage\",\"properties\":{\"headers\":{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}},\"required\":[]},\"body\":{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"employeeId\":{\"type\":\"number\"},\"fullName\":{\"type\":\"string\"},\"managerId\":{\"type\":\"number\"},\"role\":{\"type\":\"string\"}}},\"requestURI\":{\"type\":\"string\",\"required\":false},\"method\":{\"type\":\"string\",\"required\":false}}}",
+            "output": "{\"type\":\"object\",\"title\":\"Inputs\",\"properties\":{\"code\":{\"type\":\"integer\"},\"data\":{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"errorCode\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"status\":{\"type\":\"string\"},\"employee\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"number\"},\"name\":{\"type\":\"string\"},\"role\":{\"type\":\"string\"}}},\"assignedManager\":{\"type\":\"object\",\"properties\":{\"managerId\":{\"type\":\"number\"},\"managerName\":{\"type\":\"string\"},\"managerEmail\":{\"type\":\"string\"},\"departmentCity\":{\"type\":\"string\"}}}}}},\"required\":[]}"
+          },
+          "input": [
+            {
+              "name": "headers",
+              "schema": {
+                "type": "json",
+                "value": "{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}}"
+              },
+              "type": "object"
+            },
+            {
+              "name": "body",
+              "schema": {
+                "type": "json",
+                "value": "{\"employeeId\":{\"type\":\"number\"},\"fullName\":{\"type\":\"string\"},\"managerId\":{\"type\":\"number\"},\"role\":{\"type\":\"string\"}}"
+              },
+              "type": "object"
+            },
+            {
+              "name": "requestURI",
+              "type": "string"
+            },
+            {
+              "name": "method",
+              "type": "string"
+            }
+          ],
+          "output": [
+            {
+              "name": "code",
+              "type": "integer"
+            },
+            {
+              "name": "data",
+              "schema": {
+                "type": "json",
+                "value": "{\"errorCode\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"status\":{\"type\":\"string\"},\"employee\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"number\"},\"name\":{\"type\":\"string\"},\"role\":{\"type\":\"string\"}}},\"assignedManager\":{\"type\":\"object\",\"properties\":{\"managerId\":{\"type\":\"number\"},\"managerName\":{\"type\":\"string\"},\"managerEmail\":{\"type\":\"string\"},\"departmentCity\":{\"type\":\"string\"}}}}"
+              },
+              "type": "object"
+            }
+          ]
+        },
+        "name": "OnboardEmployee",
+        "tasks": [
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/noop"
+            },
+            "description": "NoOp Activity",
+            "id": "StartActivity",
+            "name": "StartActivity"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "input": "=$flow.body"
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+              "schemas": {
+                "input": {
+                  "input": "schema://OnboardRequest.json"
+                },
+                "output": {
+                  "output": {
+                    "fe_metadata": "{\n  \"employeeId\": 0,\n  \"fullName\": \"undefined\",\n  \"managerId\": 0,\n  \"role\": \"undefined\"\n}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"employeeId\":{\"type\":\"number\"},\"fullName\":{\"type\":\"string\"},\"managerId\":{\"type\":\"number\"},\"role\":{\"type\":\"string\"}}}"
+                  }
+                }
+              }
+            },
+            "description": "Mapper Activity",
+            "id": "Mapper",
+            "name": "Mapper"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "Log Level": "ERROR",
+                "fieldPrefix": "",
+                "flowInfo": false,
+                "logLevel": "",
+                "loggerName": "",
+                "message": "=coerce.toString($flow.body)"
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/log",
+              "schemas": {
+                "input": {
+                  "dynamicLogFields": {
+                    "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+                  }
+                }
+              }
+            },
+            "description": "Simple Log Message Activity",
+            "id": "Validate_FullName",
+            "name": "Validate_FullName"
+          },
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/actreturn",
+              "settings": {
+                "mappings": {
+                  "code": 400,
+                  "data": {
+                    "mapping": {
+                      "errorCode": "INVALID_FULLNAME",
+                      "message": "The provided full name was invalid."
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Simple Return Activity",
+            "id": "Invalid_FullName",
+            "name": "Invalid_FullName"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "pathParams": {
+                  "mapping": {
+                    "managerId": "=coerce.toString($flow.body.managerId)"
+                  }
+                }
+              },
+              "ref": "github.com/project-flogo/flow/activity/subflow",
+              "schemas": {
+                "input": {
+                  "input": {
+                    "fe_metadata": "{\"type\":\"object\",\"title\":\"ReceiveHTTPMessage\",\"properties\":{\"pathParams\":{\"type\":\"object\",\"properties\":{\"managerId\":{\"type\":\"string\"}},\"required\":[]},\"headers\":{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}},\"required\":[]},\"requestURI\":{\"type\":\"string\",\"required\":false},\"method\":{\"type\":\"string\",\"required\":false}}}",
+                    "type": "json",
+                    "value": "{\"type\":\"object\",\"title\":\"ReceiveHTTPMessage\",\"properties\":{\"pathParams\":{\"type\":\"object\",\"properties\":{\"managerId\":{\"type\":\"string\"}},\"required\":[]},\"headers\":{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}},\"required\":[]},\"requestURI\":{\"type\":\"string\",\"required\":false},\"method\":{\"type\":\"string\",\"required\":false}}}"
+                  }
+                },
+                "output": {
+                  "output": {
+                    "fe_metadata": "{\"type\":\"object\",\"title\":\"Inputs\",\"properties\":{\"code\":{\"type\":\"integer\"},\"data\":{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"isValid\":{\"type\":\"boolean\"},\"errorCode\":{\"type\":\"string\"},\"errorMessage\":{\"type\":\"string\"},\"id\":{\"type\":\"number\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\"},\"address\":{\"type\":\"object\",\"properties\":{\"street\":{\"type\":\"string\"},\"suite\":{\"type\":\"string\"},\"city\":{\"type\":\"string\"},\"zipcode\":{\"type\":\"string\"},\"geo\":{\"type\":\"object\",\"properties\":{\"lat\":{\"type\":\"string\"},\"lng\":{\"type\":\"string\"}}}}}}}},\"required\":[]}",
+                    "type": "json",
+                    "value": "{\"type\":\"object\",\"title\":\"Inputs\",\"properties\":{\"code\":{\"type\":\"integer\"},\"data\":{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"isValid\":{\"type\":\"boolean\"},\"errorCode\":{\"type\":\"string\"},\"errorMessage\":{\"type\":\"string\"},\"id\":{\"type\":\"number\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\"},\"address\":{\"type\":\"object\",\"properties\":{\"street\":{\"type\":\"string\"},\"suite\":{\"type\":\"string\"},\"city\":{\"type\":\"string\"},\"zipcode\":{\"type\":\"string\"},\"geo\":{\"type\":\"object\",\"properties\":{\"lat\":{\"type\":\"string\"},\"lng\":{\"type\":\"string\"}}}}}}}},\"required\":[]}"
+                  }
+                }
+              },
+              "settings": {
+                "detached": false,
+                "execTimeout": 0,
+                "flowURI": "res://flow:GetManager.fgflow",
+                "transactionConnection": "",
+                "transactional": false
+              }
+            },
+            "description": "Simple SubFlow Activity",
+            "id": "Get_Manager_By_Id_SubFlow",
+            "name": "Get_Manager_By_Id_SubFlow",
+            "settings": {
+              "retryOnError": {
+                "count": 0,
+                "interval": 0
+              }
+            }
+          },
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/actreturn",
+              "settings": {
+                "mappings": {
+                  "code": 201,
+                  "data": {
+                    "mapping": {
+                      "assignedManager": {
+                        "departmentCity": "=$activity[Get_Manager_By_Id_SubFlow].data.address.city",
+                        "managerEmail": "=$activity[Get_Manager_By_Id_SubFlow].data.email",
+                        "managerId": "=$activity[Get_Manager_By_Id_SubFlow].data.id",
+                        "managerName": "=$activity[Get_Manager_By_Id_SubFlow].data.name"
+                      },
+                      "employee": {
+                        "id": "=$flow.body.employeeId",
+                        "name": "=$flow.body.fullName",
+                        "role": "=$flow.body.role"
+                      },
+                      "message": "Employee onboarding successful.",
+                      "status": "ONBOARDED"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Simple Return Activity",
+            "id": "Success_Data",
+            "name": "Success_Data"
+          },
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/actreturn",
+              "settings": {
+                "mappings": {
+                  "code": "=$activity[Get_Manager_By_Id_SubFlow].code",
+                  "data": {
+                    "mapping": {
+                      "errorCode": "=$activity[Get_Manager_By_Id_SubFlow].data.errorCode",
+                      "message": "=$activity[Get_Manager_By_Id_SubFlow].data.errorMessage"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Simple Return Activity",
+            "id": "Exception_Handler",
+            "name": "Exception_Handler"
+          }
+        ]
+      }
+    }
+  ],
+  "schemas": {
+    "OnboardRequest.json": {
+      "type": "json",
+      "value": "{\r\n  \"employeeId\": 0,\r\n  \"fullName\": \"undefined\",\r\n  \"managerId\": 0,\r\n  \"role\": \"undefined\"\r\n}"
+    },
+    "manager.json": {
+      "type": "json",
+      "value": "{\r\n  \"isValid\": true,\r\n  \"errorCode\": \"\",\r\n  \"errorMessage\": \"\",\r\n  \"id\": 0,\r\n  \"name\": \"\",\r\n  \"email\": \"\",\r\n  \"address\": {\r\n    \"street\": \"Kulas Light\",\r\n    \"suite\": \"Apt. 556\",\r\n    \"city\": \"Gwenborough\",\r\n    \"zipcode\": \"92998-3874\",\r\n    \"geo\": {\r\n      \"lat\": \"-37.3159\",\r\n      \"lng\": \"81.1496\"\r\n    }\r\n  }\r\n}"
+    },
+    "responseBody.json": {
+      "type": "json",
+      "value": "{\r\n  \"errorCode\": \"INVALID_MANAGER\",\r\n  \"message\": \"The provided managerId does not exist in the HR directory.\",\r\n  \"status\": \"ONBOARDED\",\r\n  \"employee\": { \"id\": 101, \"name\": \"Aarav Sharma\", \"role\": \"Integration Architect\" },\r\n  \"assignedManager\": {\r\n    \"managerId\": 3,\r\n    \"managerName\": \"Clementine Bauch\",\r\n    \"managerEmail\": \"Nathan@yesenia.net\",\r\n    \"departmentCity\": \"McKenziehaven\"\r\n  }\r\n}"
+    }
+  },
+  "connections": {},
+  "profiles": {
+    "default": {
+      "GET_MANAGER_BY_ID": "https://jsonplaceholder.typicode.com/users/{managerId}",
+      "PORT": 8080
+    }
+  }
+}

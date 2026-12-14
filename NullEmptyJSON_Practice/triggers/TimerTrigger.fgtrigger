@@ -1,0 +1,13 @@
+{
+  "type": "flogo:trigger",
+  "imports": [
+    "github.com/tibco/flogo-general/src/app/General/trigger/timer"
+  ],
+  "data": {
+    "ref": "github.com/tibco/flogo-general/src/app/General/trigger/timer",
+    "name": "tibco-wi-timer",
+    "title": "TimerTrigger",
+    "description": "The Timer Trigger starts a flow based on a scheduled time interval or cron expression without requiring an external request."
+  },
+  "contrib": "W3sicmVmIjoiZ2l0aHViLmNvbS90aWJjby9mbG9nby1nZW5lcmFsL3NyYy9hcHAvR2VuZXJhbCIsImlkIjoiR2VuZXJhbCIsInZlcnNpb24iOiIzLjYuMTgiLCJ0YWciOiIzLjYuMTgtYjU5NiIsIm5hbWUiOiJHZW5lcmFsIiwiczNsb2NhdGlvbiI6IlRpYmNvL0dlbmVyYWwiLCJpc1VzZXJFeHRlbnNpb24iOmZhbHNlfV0="
+}

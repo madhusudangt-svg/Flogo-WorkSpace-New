@@ -1,0 +1,17 @@
+{
+  "type": "flogo:properties",
+  "data": {
+    "defaultProfile": "default",
+    "properties": [
+      {
+        "name": "GENERAL_PORT",
+        "type": "float64"
+      }
+    ],
+    "profiles": {
+      "default": {
+        "GENERAL_PORT": 8084
+      }
+    }
+  }
+}

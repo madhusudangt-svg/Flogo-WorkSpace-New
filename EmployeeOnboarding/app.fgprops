@@ -1,0 +1,22 @@
+{
+  "type": "flogo:properties",
+  "data": {
+    "defaultProfile": "default",
+    "properties": [
+      {
+        "name": "PORT",
+        "type": "float64"
+      },
+      {
+        "name": "GET_MANAGER_BY_ID",
+        "type": "string"
+      }
+    ],
+    "profiles": {
+      "default": {
+        "PORT": 8080,
+        "GET_MANAGER_BY_ID": "https://jsonplaceholder.typicode.com/users/{managerId}"
+      }
+    }
+  }
+}

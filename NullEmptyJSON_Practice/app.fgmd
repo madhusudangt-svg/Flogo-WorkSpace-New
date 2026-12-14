@@ -1,0 +1,5 @@
+{
+  "name": "NullEmptyJSON_Practice",
+  "version": "1.0.0",
+  "description": "A Timer trigger fires on startup and runs three flows. Each one handles a different kind of \"missing data\" problem, which is a common real-world failure point in integration flows:"
+}

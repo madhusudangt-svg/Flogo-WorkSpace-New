@@ -1,0 +1,27 @@
+{
+  "type": "flogo:properties",
+  "data": {
+    "defaultProfile": "default",
+    "properties": [
+      {
+        "name": "PORT",
+        "type": "float64"
+      },
+      {
+        "name": "USER_PUBLIC_URL",
+        "type": "string"
+      },
+      {
+        "name": "PORT_SPEC",
+        "type": "float64"
+      }
+    ],
+    "profiles": {
+      "default": {
+        "PORT": 8080,
+        "USER_PUBLIC_URL": "https://petstore3.swagger.io/api/v3/user/{username}",
+        "PORT_SPEC": 8081
+      }
+    }
+  }
+}

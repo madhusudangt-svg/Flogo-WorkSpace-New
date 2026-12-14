@@ -1,0 +1,386 @@
+{
+  "name": "Test_Flogo",
+  "type": "flogo:app",
+  "version": "1.0.0",
+  "description": "",
+  "appModel": "1.1.1",
+  "contrib": "W3siaWQiOiJHZW5lcmFsIiwiaXNVc2VyRXh0ZW5zaW9uIjpmYWxzZSwibmFtZSI6IkdlbmVyYWwiLCJyZWYiOiJnaXRodWIuY29tL3RpYmNvL2Zsb2dvLWdlbmVyYWwvc3JjL2FwcC9HZW5lcmFsIiwiczNsb2NhdGlvbiI6IlRpYmNvL0dlbmVyYWwiLCJ0YWciOiIzLjYuMTgtYjU5NiIsInZlcnNpb24iOiIzLjYuMTgifV0=",
+  "metadata": {
+    "endpoints": [
+      {
+        "protocol": "http",
+        "port": "8080",
+        "title": "ReceiveHTTPMessage",
+        "spec": {
+          "name": "Test_Flogo",
+          "version": "1.0.0"
+        },
+        "swagger": {
+          "definitions": {
+            "schema1": {
+              "properties": {
+                "userName": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "schema2": {
+              "properties": {
+                "message": {
+                  "type": "string"
+                },
+                "statusCode": {
+                  "type": "string"
+                },
+                "task": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "info": {
+            "description": "The REST Trigger exposes RESTful endpoints that listen for incoming HTTP requests and start a flow based on the defined resource and operation.",
+            "title": "Test_Flogo",
+            "version": "1.0.0"
+          },
+          "paths": {
+            "/great": {
+              "post": {
+                "consumes": [
+                  "application/json"
+                ],
+                "operationId": "post_great",
+                "parameters": [
+                  {
+                    "description": "Request parameter",
+                    "in": "query",
+                    "name": "taskName",
+                    "required": false,
+                    "type": "string"
+                  },
+                  {
+                    "description": "Request parameter",
+                    "in": "header",
+                    "name": "Authorization",
+                    "required": false,
+                    "type": "string"
+                  },
+                  {
+                    "description": "request body parameter",
+                    "in": "body",
+                    "name": "body",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/schema1"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Rest Response",
+                    "schema": {
+                      "$ref": "#/definitions/schema2"
+                    }
+                  }
+                },
+                "summary": "GreetUser"
+              }
+            }
+          },
+          "swagger": "2.0"
+        }
+      }
+    ],
+    "flogoVersion": "3.0.0",
+    "flogoLibs": []
+  },
+  "imports": [
+    "github.com/project-flogo/contrib/activity/actreturn",
+    "github.com/tibco/flogo-general/src/app/General/trigger/rest",
+    "github.com/project-flogo/flow",
+    "github.com/project-flogo/contrib/activity/noop",
+    "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+    "github.com/tibco/flogo-general/src/app/General/activity/log"
+  ],
+  "properties": [],
+  "triggers": [
+    {
+      "id": "ReceiveHTTPMessage.fgtrigger",
+      "ref": "github.com/tibco/flogo-general/src/app/General/trigger/rest",
+      "name": "tibco-wi-rest",
+      "description": "The REST Trigger exposes RESTful endpoints that listen for incoming HTTP requests and start a flow based on the defined resource and operation.",
+      "settings": {
+        "APISpecUpdate": false,
+        "apiVersion": "1.0.0",
+        "authenticationType": "None",
+        "caCertificate": "",
+        "maxRequestBodySize": 15,
+        "password": "",
+        "port": 8080,
+        "readHeaderTimeout": 0,
+        "readTimeout": 0,
+        "secureConnection": false,
+        "serverKey": "",
+        "swagger": "",
+        "swaggerVersion": "v2",
+        "username": ""
+      },
+      "handlers": [
+        {
+          "Parent": null,
+          "name": "GreetUser.fgflow",
+          "settings": {
+            "Method": "POST",
+            "OutputValidation": false,
+            "Path": "/great",
+            "reqType": "application/json"
+          },
+          "actions": null,
+          "action": {
+            "ref": "github.com/project-flogo/flow",
+            "settings": {
+              "flowURI": "res://flow:GreetUser.fgflow"
+            },
+            "input": {
+              "body": {
+                "mapping": {
+                  "userName": "=string.concat(\"Hello and welcome to Flogo, \", $.body.userName)"
+                }
+              },
+              "queryParams": {
+                "mapping": {
+                  "taskName": "=$.queryParams.taskName"
+                }
+              }
+            },
+            "output": {
+              "code": "=$.code",
+              "data": {
+                "mapping": {
+                  "message": "=$.data.message",
+                  "statusCode": "=coerce.toString($.code)",
+                  "task": "=$.data.task"
+                }
+              }
+            }
+          },
+          "reply": {
+            "code": 200,
+            "configureResponseCodes": false,
+            "message": ""
+          },
+          "schemas": {
+            "output": {
+              "body": {
+                "fe_metadata": "{\r\n  \"userName\": \"User Name\"\r\n}",
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"userName\":{\"type\":\"string\"}}}"
+              },
+              "headers": {
+                "fe_metadata": "[{\"parameterName\":\"Accept\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Charset\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Accept-Encoding\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Authorization\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Connection\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Length\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Content-Type\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Cookie\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false},{\"parameterName\":\"Pragma\",\"type\":\"string\",\"repeating\":\"false\",\"required\":\"false\",\"visible\":false}]",
+                "type": "json",
+                "value": "{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}},\"required\":[]}"
+              },
+              "queryParams": {
+                "fe_metadata": "[{\"parameterName\":\"taskName\",\"type\":\"string\",\"repeating\":\"\",\"required\":\"\"}]",
+                "type": "json",
+                "value": "{\"type\":\"object\",\"properties\":{\"taskName\":{\"type\":\"string\"}},\"required\":[]}"
+              }
+            },
+            "reply": {
+              "data": {
+                "fe_metadata": "{\n    \"statusCode\":\"500\",\n  \"message\": \"message\",\n  \"task\":\"tasks\"\n}",
+                "type": "json",
+                "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"statusCode\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"task\":{\"type\":\"string\"}}}"
+              },
+              "responseBody": {
+                "fe_metadata": "{\"type\":\"object\",\"properties\":{\"body\":{\"type\":\"any\"},\"headers\":{\"type\":\"object\"}}}",
+                "type": "json",
+                "value": "{\"type\":\"object\",\"properties\":{\"body\":{\"type\":\"any\"},\"headers\":{\"type\":\"object\"}}}"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "flow:GreetUser.fgflow",
+      "data": {
+        "description": "",
+        "explicitReply": true,
+        "fe_metadata": "eyJTdGFydEFjdGl2aXR5Ijp7IngiOjI2LCJ5IjoxMjN9LCJNYXBwZXIiOnsieCI6MTY0LCJ5IjoxMTl9LCJMb2dNZXNzYWdlIjp7IngiOjM4MSwieSI6MTE3fSwiUmV0dXJuIjp7IngiOjU5NCwieSI6MTE5fX0=",
+        "links": [
+          {
+            "from": "StartActivity",
+            "id": 1,
+            "label": "StartActivity to Mapper",
+            "to": "Mapper",
+            "type": "label"
+          },
+          {
+            "from": "Mapper",
+            "id": 2,
+            "label": "Mapper to LogMessage",
+            "to": "LogMessage",
+            "type": "label"
+          },
+          {
+            "from": "LogMessage",
+            "id": 3,
+            "label": "LogMessage to Return",
+            "to": "Return",
+            "type": "label"
+          }
+        ],
+        "metadata": {
+          "fe_metadata": {
+            "input": "{\"type\":\"object\",\"title\":\"ReceiveHTTPMessage\",\"properties\":{\"queryParams\":{\"type\":\"object\",\"properties\":{\"taskName\":{\"type\":\"string\"}},\"required\":[]},\"headers\":{\"type\":\"object\",\"properties\":{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}},\"required\":[]},\"body\":{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"userName\":{\"type\":\"string\"}}},\"requestURI\":{\"type\":\"string\",\"required\":false},\"method\":{\"type\":\"string\",\"required\":false}}}",
+            "output": "{\"type\":\"object\",\"title\":\"Inputs\",\"properties\":{\"code\":{\"type\":\"integer\"},\"data\":{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"statusCode\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"task\":{\"type\":\"string\"}}}},\"required\":[]}"
+          },
+          "input": [
+            {
+              "name": "queryParams",
+              "schema": {
+                "type": "json",
+                "value": "{\"taskName\":{\"type\":\"string\"}}"
+              },
+              "type": "object"
+            },
+            {
+              "name": "headers",
+              "schema": {
+                "type": "json",
+                "value": "{\"Accept\":{\"type\":\"string\",\"visible\":false},\"Accept-Charset\":{\"type\":\"string\",\"visible\":false},\"Accept-Encoding\":{\"type\":\"string\",\"visible\":false},\"Authorization\":{\"type\":\"string\",\"visible\":false},\"Connection\":{\"type\":\"string\",\"visible\":false},\"Content-Length\":{\"type\":\"string\",\"visible\":false},\"Content-Type\":{\"type\":\"string\",\"visible\":false},\"Cookie\":{\"type\":\"string\",\"visible\":false},\"Pragma\":{\"type\":\"string\",\"visible\":false}}"
+              },
+              "type": "object"
+            },
+            {
+              "name": "body",
+              "schema": {
+                "type": "json",
+                "value": "{\"userName\":{\"type\":\"string\"}}"
+              },
+              "type": "object"
+            },
+            {
+              "name": "requestURI",
+              "type": "string"
+            },
+            {
+              "name": "method",
+              "type": "string"
+            }
+          ],
+          "output": [
+            {
+              "name": "code",
+              "type": "integer"
+            },
+            {
+              "name": "data",
+              "schema": {
+                "type": "json",
+                "value": "{\"statusCode\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"task\":{\"type\":\"string\"}}"
+              },
+              "type": "object"
+            }
+          ]
+        },
+        "name": "GreetUser",
+        "tasks": [
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/noop"
+            },
+            "description": "NoOp Activity",
+            "id": "StartActivity",
+            "name": "StartActivity"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "input": {
+                  "mapping": {
+                    "greeting": "=$flow.body.userName",
+                    "tasks": "=$flow.queryParams.taskName"
+                  }
+                }
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+              "schemas": {
+                "input": {
+                  "input": {
+                    "fe_metadata": "{\r\n  \"greeting\": \"firstName\",\r\n  \"tasks\":\"Task-1\"\r\n}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"greeting\":{\"type\":\"string\"},\"tasks\":{\"type\":\"string\"}}}"
+                  }
+                },
+                "output": {
+                  "output": {
+                    "fe_metadata": "{\n  \"greeting\": \"firstName\",\n  \"tasks\": \"Task-1\"\n}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"greeting\":{\"type\":\"string\"},\"tasks\":{\"type\":\"string\"}}}"
+                  }
+                }
+              }
+            },
+            "description": "Mapper Activity",
+            "id": "Mapper",
+            "name": "Mapper"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "Log Level": "INFO",
+                "fieldPrefix": "",
+                "flowInfo": false,
+                "logLevel": "",
+                "loggerName": "",
+                "message": "Hello and welcome to Flogo, $activity[Mapper].output.greeting ."
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/log",
+              "schemas": {
+                "input": {
+                  "dynamicLogFields": {
+                    "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+                  }
+                }
+              }
+            },
+            "description": "Simple Log Message Activity",
+            "id": "LogMessage",
+            "name": "LogMessage"
+          },
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/actreturn",
+              "settings": {
+                "mappings": {
+                  "code": 200,
+                  "data": {
+                    "mapping": {
+                      "message": "=$activity[Mapper].output.greeting",
+                      "task": "=$activity[Mapper].output.tasks"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Simple Return Activity",
+            "id": "Return",
+            "name": "Return"
+          }
+        ]
+      }
+    }
+  ],
+  "connections": {}
+}

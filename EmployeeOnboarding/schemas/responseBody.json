@@ -1,0 +1,12 @@
+{
+  "errorCode": "INVALID_MANAGER",
+  "message": "The provided managerId does not exist in the HR directory.",
+  "status": "ONBOARDED",
+  "employee": { "id": 101, "name": "Aarav Sharma", "role": "Integration Architect" },
+  "assignedManager": {
+    "managerId": 3,
+    "managerName": "Clementine Bauch",
+    "managerEmail": "Nathan@yesenia.net",
+    "departmentCity": "McKenziehaven"
+  }
+}

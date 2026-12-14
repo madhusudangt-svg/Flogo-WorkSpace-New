@@ -1,0 +1,336 @@
+{
+  "name": "NullEmptyJSON_Practice",
+  "type": "flogo:app",
+  "version": "1.0.0",
+  "description": "A Timer trigger fires on startup and runs three flows. Each one handles a different kind of \"missing data\" problem, which is a common real-world failure point in integration flows:",
+  "appModel": "1.1.1",
+  "contrib": "W3siaWQiOiJHZW5lcmFsIiwiaXNVc2VyRXh0ZW5zaW9uIjpmYWxzZSwibmFtZSI6IkdlbmVyYWwiLCJyZWYiOiJnaXRodWIuY29tL3RpYmNvL2Zsb2dvLWdlbmVyYWwvc3JjL2FwcC9HZW5lcmFsIiwiczNsb2NhdGlvbiI6IlRpYmNvL0dlbmVyYWwiLCJ0YWciOiIzLjYuMTgtYjU5NiIsInZlcnNpb24iOiIzLjYuMTgifV0=",
+  "metadata": {
+    "endpoints": [],
+    "flogoVersion": "3.0.0",
+    "flogoLibs": []
+  },
+  "imports": [
+    "github.com/tibco/flogo-general/src/app/General/trigger/timer",
+    "github.com/project-flogo/flow",
+    "github.com/project-flogo/contrib/activity/noop",
+    "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+    "github.com/tibco/flogo-general/src/app/General/activity/log",
+    "github.com/project-flogo/contrib/function/array",
+    "github.com/project-flogo/contrib/function/string",
+    "github.com/project-flogo/contrib/function/coerce"
+  ],
+  "properties": [],
+  "triggers": [
+    {
+      "id": "TimerTrigger.fgtrigger",
+      "ref": "github.com/tibco/flogo-general/src/app/General/trigger/timer",
+      "name": "tibco-wi-timer",
+      "description": "The Timer Trigger starts a flow based on a scheduled time interval or cron expression without requiring an external request.",
+      "settings": null,
+      "handlers": [
+        {
+          "Parent": null,
+          "name": "Flow_EmptyArray.fgflow",
+          "settings": {
+            "Cron Expression": "CRON_TZ=Asia/Calcutta * * * * *",
+            "Delayed Start": false,
+            "Interval Unit": "Second",
+            "Repeating": false,
+            "Scheduler Options": "Timer",
+            "Start Time": "",
+            "Time Interval": 1
+          },
+          "actions": null,
+          "action": {
+            "ref": "github.com/project-flogo/flow",
+            "settings": {
+              "flowURI": "res://flow:Flow_EmptyArray.fgflow"
+            }
+          },
+          "reply": null
+        },
+        {
+          "Parent": null,
+          "name": "Flow_NullFields.fgflow",
+          "settings": {
+            "Cron Expression": "CRON_TZ=Asia/Calcutta * * * * *",
+            "Delayed Start": false,
+            "Interval Unit": "Second",
+            "Repeating": false,
+            "Scheduler Options": "Timer",
+            "Start Time": "",
+            "Time Interval": 1
+          },
+          "actions": null,
+          "action": {
+            "ref": "github.com/project-flogo/flow",
+            "settings": {
+              "flowURI": "res://flow:Flow_NullFields.fgflow"
+            }
+          },
+          "reply": null
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "flow:Flow_EmptyArray.fgflow",
+      "data": {
+        "description": "",
+        "fe_metadata": "eyJTdGFydEFjdGl2aXR5Ijp7IngiOjcsInkiOjE3OH0sIk1hcHBlciI6eyJ4IjoxOTcsInkiOjE2OH0sIkxvZ0VtcHR5Ijp7IngiOjQyNCwieSI6ODJ9LCJMb2dNZXNzYWdlIjp7IngiOjQyOCwieSI6MjYzfX0=",
+        "links": [
+          {
+            "from": "StartActivity",
+            "id": 1,
+            "label": "StartActivity to Mapper",
+            "to": "Mapper",
+            "type": "label"
+          },
+          {
+            "from": "Mapper",
+            "id": 2,
+            "label": "Mapper to LogMessage",
+            "to": "LogEmpty",
+            "type": "expression",
+            "value": "array.count($activity[Mapper].output) == 0"
+          },
+          {
+            "from": "Mapper",
+            "id": 3,
+            "label": "Mapper to LogMessage",
+            "to": "LogMessage",
+            "type": "expression",
+            "value": "array.count($activity[Mapper].output) \u003e 0"
+          }
+        ],
+        "metadata": {
+          "fe_metadata": {},
+          "input": [],
+          "output": []
+        },
+        "name": "Flow_EmptyArray",
+        "tasks": [
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/noop"
+            },
+            "description": "NoOp Activity",
+            "id": "StartActivity",
+            "name": "StartActivity"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "input": {
+                  "mapping": [
+                    "1",
+                    "2",
+                    "a"
+                  ]
+                }
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+              "schemas": {
+                "input": {
+                  "input": {
+                    "fe_metadata": "[\"a\",\"b\"]",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"array\",\"items\":{\"type\":\"string\"}}"
+                  }
+                },
+                "output": {
+                  "output": {
+                    "fe_metadata": "[\n  \"a\",\n  \"b\"\n]",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"array\",\"items\":{\"type\":\"string\"}}"
+                  }
+                }
+              }
+            },
+            "description": "Mapper Activity",
+            "id": "Mapper",
+            "name": "Mapper"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "Log Level": "INFO",
+                "fieldPrefix": "",
+                "flowInfo": false,
+                "logLevel": "",
+                "loggerName": "",
+                "message": "Array is empty, skipping processing"
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/log",
+              "schemas": {
+                "input": {
+                  "dynamicLogFields": {
+                    "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+                  }
+                }
+              }
+            },
+            "description": "Simple Log Message Activity",
+            "id": "LogEmpty",
+            "name": "LogEmpty"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "Log Level": "INFO",
+                "fieldPrefix": "",
+                "flowInfo": false,
+                "logLevel": "",
+                "loggerName": "",
+                "message": "=\"Processing \" + string.tostring(array.count($activity[Mapper].output)) + \" items : \" + string.tostring($activity[Mapper].output)"
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/log",
+              "schemas": {
+                "input": {
+                  "dynamicLogFields": {
+                    "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+                  }
+                }
+              }
+            },
+            "description": "Simple Log Message Activity",
+            "id": "LogMessage",
+            "name": "LogMessage"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow:Flow_NullFields.fgflow",
+      "data": {
+        "description": "",
+        "fe_metadata": "eyJTdGFydEFjdGl2aXR5Ijp7IngiOjEyNywieSI6MjQwfSwiQnVpbGRQZXJzb24iOnsieCI6MjgxLCJ5IjoyMzF9LCJMb2dSYXciOnsieCI6NTM0LCJ5IjoyMjd9fQ==",
+        "links": [
+          {
+            "from": "StartActivity",
+            "id": 1,
+            "label": "StartActivity to Mapper",
+            "to": "BuildPerson",
+            "type": "label"
+          },
+          {
+            "from": "BuildPerson",
+            "id": 2,
+            "label": "Mapper to LogMessage",
+            "to": "LogRaw",
+            "type": "label"
+          }
+        ],
+        "metadata": {
+          "fe_metadata": {},
+          "input": [],
+          "output": []
+        },
+        "name": "Flow_NullFields",
+        "tasks": [
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/noop"
+            },
+            "description": "NoOp Activity",
+            "id": "StartActivity",
+            "name": "StartActivity"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "input": {
+                  "mapping": {
+                    "name": "MADHU G T",
+                    "phone": "9986223399"
+                  }
+                }
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+              "schemas": {
+                "input": {
+                  "input": {
+                    "fe_metadata": "{\"name\":\"x\",\"phone\":\"x\"}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"phone\":{\"type\":\"string\"}}}"
+                  }
+                },
+                "output": {
+                  "output": {
+                    "fe_metadata": "{\n  \"name\": \"x\",\n  \"phone\": \"x\"\n}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"phone\":{\"type\":\"string\"}}}"
+                  }
+                }
+              }
+            },
+            "description": "Mapper Activity",
+            "id": "BuildPerson",
+            "name": "BuildPerson"
+          },
+          {
+            "activity": {
+              "feSchemaMap": {},
+              "input": {
+                "Log Level": "INFO",
+                "fieldPrefix": "",
+                "flowInfo": false,
+                "logLevel": "",
+                "loggerName": "",
+                "message": "=\"Raw person: \" + coerce.toString($activity[BuildPerson].output)"
+              },
+              "ref": "github.com/tibco/flogo-general/src/app/General/activity/log",
+              "schemas": {
+                "input": {
+                  "dynamicLogFields": {
+                    "fe_metadata": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}",
+                    "type": "json",
+                    "value": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"name\",\"value\"]}}}}"
+                  }
+                }
+              }
+            },
+            "description": "Simple Log Message Activity",
+            "id": "LogRaw",
+            "name": "LogRaw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow:Flow_NullObject.fgflow",
+      "data": {
+        "description": "",
+        "fe_metadata": "eyJTdGFydEFjdGl2aXR5Ijp7IngiOjg5LCJ5Ijo1Mn19",
+        "links": [],
+        "metadata": {
+          "fe_metadata": {},
+          "input": [],
+          "output": []
+        },
+        "name": "Flow_NullObject",
+        "tasks": [
+          {
+            "activity": {
+              "ref": "github.com/project-flogo/contrib/activity/noop"
+            },
+            "description": "NoOp Activity",
+            "id": "StartActivity",
+            "name": "StartActivity"
+          }
+        ]
+      }
+    }
+  ],
+  "connections": {}
+}
