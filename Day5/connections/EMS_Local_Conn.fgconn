@@ -1,0 +1,35 @@
+{
+  "type": "flogo:connection",
+  "imports": [
+    "github.com/tibco/flogo-ems/src/app/EMS/connector/ems"
+  ],
+  "data": {
+    "name": "",
+    "ref": "github.com/tibco/flogo-ems/src/app/EMS/connector/ems",
+    "isGlobal": false,
+    "settings": {
+      "name": "",
+      "description": "Ems client configuration",
+      "connectionFactoryType": "Direct",
+      "serverUrl": "tcp://127.0.0.1:7222",
+      "factoryName": "",
+      "factoryUsername": "",
+      "factoryPassword": "",
+      "factorySslPassword": "",
+      "authenticationMode": "None",
+      "userName": "admin",
+      "password": "",
+      "clientID": "",
+      "enablemTLS": true,
+      "clientCert": "",
+      "clientKey": "",
+      "caCert": "",
+      "privateKeyPassword": "",
+      "noVerifyHostname": true,
+      "reconnectCount": 4,
+      "reconnectDelay": 500,
+      "reconnectTimeout": 0
+    }
+  },
+  "contrib": "W3sicmVmIjoiZ2l0aHViLmNvbS90aWJjby9mbG9nby1lbXMvc3JjL2FwcC9FTVMiLCJpZCI6IkVNUyIsInZlcnNpb24iOiIzLjAuNSIsInRhZyI6IjMuMC41LWIxMzMiLCJuYW1lIjoiVElCQ08gRW50ZXJwcmlzZSBNZXNzYWdlIFNlcnZpY2UiLCJzM2xvY2F0aW9uIjoiVGliY28vRU1TIiwiaXNVc2VyRXh0ZW5zaW9uIjpmYWxzZX1d"
+}

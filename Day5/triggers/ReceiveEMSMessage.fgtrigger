@@ -1,0 +1,24 @@
+{
+  "type": "flogo:trigger",
+  "imports": [
+    "github.com/tibco/flogo-ems/src/app/EMS/trigger/receivemessage"
+  ],
+  "data": {
+    "ref": "github.com/tibco/flogo-ems/src/app/EMS/trigger/receivemessage",
+    "settings": {
+      "connection": "conn://EMS_Local_Conn.fgconn"
+    },
+    "description": "Receive messages from TIBCO EMS destinations (queues or topics)",
+    "schemas": {
+      "settings": {
+        "connection": {
+          "type": "object",
+          "value": "conn://EMS_Local_Conn.fgconn"
+        }
+      }
+    },
+    "name": "receivemessage",
+    "title": "ReceiveEMSMessage"
+  },
+  "contrib": "W3sicmVmIjoiZ2l0aHViLmNvbS90aWJjby9mbG9nby1lbXMvc3JjL2FwcC9FTVMiLCJpZCI6IkVNUyIsInZlcnNpb24iOiIzLjAuNSIsInRhZyI6IjMuMC41LWIxMzMiLCJuYW1lIjoiVElCQ08gRW50ZXJwcmlzZSBNZXNzYWdlIFNlcnZpY2UiLCJzM2xvY2F0aW9uIjoiVGliY28vRU1TIiwiaXNVc2VyRXh0ZW5zaW9uIjpmYWxzZX1d"
+}

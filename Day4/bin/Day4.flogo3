@@ -223,23 +223,23 @@
     "flogoLibs": []
   },
   "imports": [
-    "github.com/project-flogo/contrib/activity/noop",
-    "github.com/project-flogo/flow/activity/subflow",
+    "github.com/project-flogo/contrib/function/coerce",
+    "github.com/tibco/flogo-general/src/app/General/activity/jwt",
+    "github.com/project-flogo/contrib/activity/actreturn",
+    "github.com/tibco/wi-mysql/src/app/MySQL/activity/query",
+    "github.com/tibco/flogo-general/src/app/General/activity/mapper",
+    "github.com/tibco/flogo-general/src/app/General/activity/log",
+    "github.com/tibco/flogo-general/src/app/General/trigger/rest",
     "github.com/project-flogo/contrib/function/datetime",
     "github.com/tibco/wi-mysql/src/app/MySQL/activity/insert",
-    "github.com/tibco/wi-mysql/src/app/MySQL/connector/connection",
-    "github.com/tibco/flogo-general/src/app/General/activity/mapper",
-    "github.com/tibco/flogo-general/src/app/General/activity/jwt",
-    "github.com/tibco/wi-mysql/src/app/MySQL/activity/query",
+    "github.com/project-flogo/flow",
+    "github.com/project-flogo/contrib/activity/noop",
+    "github.com/project-flogo/flow/activity/subflow",
     "github.com/tibco/flogo-general/src/app/General/activity/actreply",
     "github.com/project-flogo/contrib/function/string",
+    "github.com/project-flogo/contrib/function/utils",
     "github.com/project-flogo/contrib/function/array",
-    "github.com/tibco/flogo-general/src/app/General/trigger/rest",
-    "github.com/project-flogo/flow",
-    "github.com/project-flogo/contrib/activity/actreturn",
-    "github.com/project-flogo/contrib/function/coerce",
-    "github.com/tibco/flogo-general/src/app/General/activity/log",
-    "github.com/project-flogo/contrib/function/utils"
+    "github.com/tibco/wi-mysql/src/app/MySQL/connector/connection"
   ],
   "properties": [
     {
